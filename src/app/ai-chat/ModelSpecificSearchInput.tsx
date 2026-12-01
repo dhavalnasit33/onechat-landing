@@ -37,6 +37,8 @@ interface SearchInputProps {
   onAddFiles: (files: File[]) => void;
   isStreaming: boolean;
   onSendMessage: (overridePrompt?: string) => void;
+  isLimitedTrial?: boolean;
+  onShowLimitPopup?: () => void;
   // DeepThink state
   isDeepThinkActive: boolean;
   setIsDeepThinkActive: (val: boolean) => void;
@@ -58,6 +60,8 @@ export const ModelSpecificSearchInput: React.FC<SearchInputProps> = ({
   onAddFiles,
   isStreaming,
   onSendMessage,
+  isLimitedTrial = false,
+  onShowLimitPopup,
   isDeepThinkActive,
   setIsDeepThinkActive,
   isListening,
@@ -254,7 +258,13 @@ export const ModelSpecificSearchInput: React.FC<SearchInputProps> = ({
       <div className="relative shrink-0">
         <button
           type="button"
-          onClick={() => setOpenModelDropdown(!openModelDropdown)}
+          onClick={() => {
+            if (isLimitedTrial) {
+              if (onShowLimitPopup) onShowLimitPopup();
+              return;
+            }
+            setOpenModelDropdown(!openModelDropdown);
+          }}
           className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer transition py-1.5 px-3 rounded-xl border border-transparent ${customBtnClass || "hover:bg-white/5"
             } ${customTextClass || "text-gray-300 hover:text-white"}`}
         >

@@ -34,6 +34,7 @@ import { PROVIDER_MODELS, AIModelItem } from "@/constants/providerModelsHelper";
 import { extractTextFromFile } from "@/lib/extractFileText";
 import { ModelSpecificSearchInput } from "./ModelSpecificSearchInput";
 import { getApiBase } from "@/lib/apiBase";
+import { DailyChatLimitModal } from "@/components/DailyChatLimitModal";
 
 // Type declarations for Web Speech API
 declare global {
@@ -218,6 +219,24 @@ function getAuthToken(): string {
     }
   }
   return "";
+}
+
+function checkIsLimitedTrialUser(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const rawUser = localStorage.getItem("flutter.user_data") || localStorage.getItem("user_data") || localStorage.getItem("user");
+    if (!rawUser) {
+      const token = getAuthToken();
+      return !!token; // Registered without active paid plan
+    }
+    const parsed = typeof rawUser === "string" ? JSON.parse(rawUser) : rawUser;
+    const plan = (parsed?.plan || parsed?.subscription_plan || "").trim().toLowerCase();
+    const hasPaidOnce = parsed?.has_paid_once ?? false;
+    const isTrialing = parsed?.subscription_status === "trialing";
+    return !hasPaidOnce && (plan === "basic" || plan === "free" || plan === "" || !isTrialing);
+  } catch (_) {
+    return true;
+  }
 }
 
 function resolveProviderAndModel(param: string | null): {
@@ -848,6 +867,13 @@ function AiChatInner() {
   const [openSubModelDropdown, setOpenSubModelDropdown] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isDeepThinkActive, setIsDeepThinkActive] = useState(false);
+  const [isDailyLimitModalOpen, setIsDailyLimitModalOpen] = useState(false);
+  const [isModelLockModalOpen, setIsModelLockModalOpen] = useState(false);
+  const [isLimitedTrial, setIsLimitedTrial] = useState(false);
+
+  useEffect(() => {
+    setIsLimitedTrial(checkIsLimitedTrialUser());
+  }, []);
 
   // Chat State
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -1516,6 +1542,24 @@ ${aiLastAnswer.substring(0, 500)}`;
       promptText = cleanPrompt || "Analyze these files";
     }
 
+    // 🔥 PRE-FLIGHT CHECK: Verify daily chat limit from backend BEFORE sending prompt & adding bubble!
+    // Check for ALL users (Basic 5, Standard/Pro 50, Pro Max/Premium 100)
+    try {
+      const token = getAuthToken();
+      if (token) {
+        const checkRes = await fetch(`${getApiBase()}/api/tools/chat-limit-status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          if (checkData.limitReached) {
+            setIsDailyLimitModalOpen(true);
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
     // Visual Display for User message bubble
     let displayUserMessage = promptText;
     if (overrideFilenames) {
@@ -1602,10 +1646,21 @@ ${aiLastAnswer.substring(0, 500)}`;
 
       if (!res.ok) {
         let errorMsg = `${selectedProvider} is temporarily unavailable (${res.status}).`;
+        let isLimitReached = res.status === 429;
         try {
           const errData = await res.json();
           if (errData && errData.message) errorMsg = errData.message;
+          if (errData && (errData.limitReached || errData.limitType === "daily_chat_limit")) {
+            isLimitReached = true;
+          }
         } catch (_) {}
+
+        if (isLimitReached || errorMsg.toLowerCase().includes("daily limit") || errorMsg.toLowerCase().includes("rate limit")) {
+          setIsStreaming(false);
+          setMessages((prev) => prev.slice(0, prev.length - 1)); // remove thinking placeholder
+          setIsDailyLimitModalOpen(true);
+          return;
+        }
 
         const lowerMsg = errorMsg.toLowerCase();
         if (
@@ -2207,6 +2262,8 @@ ${aiLastAnswer.substring(0, 500)}`;
             onSendMessage={(overridePrompt) =>
               handleSendMessage(overridePrompt)
             }
+            isLimitedTrial={isLimitedTrial}
+            onShowLimitPopup={() => setIsModelLockModalOpen(true)}
             isDeepThinkActive={isDeepThinkActive}
             setIsDeepThinkActive={setIsDeepThinkActive}
             isListening={isListening}
@@ -2338,6 +2395,18 @@ ${aiLastAnswer.substring(0, 500)}`;
             </div>
           </div>
         )}
+        {/* 5. Daily Chat Limit Upgrade Modal */}
+        <DailyChatLimitModal
+          isOpen={isDailyLimitModalOpen}
+          onClose={() => setIsDailyLimitModalOpen(false)}
+        />
+        {/* 6. Model Version Lock Modal (Cannot change model version on Limited Trial) */}
+        <DailyChatLimitModal
+          isOpen={isModelLockModalOpen}
+          onClose={() => setIsModelLockModalOpen(false)}
+          title="Upgrade to Switch Models"
+          description="Model version switching is locked on the Limited Free Trial. Upgrade your plan to unlock all advanced models and versions."
+        />
       </div>
     </div>
   );
