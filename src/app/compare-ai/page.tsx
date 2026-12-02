@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { DailyMultiChatLimitModal } from "@/components/DailyMultiChatLimitModal";
 import {
   ChevronDown,
   Plus,
@@ -505,6 +506,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function CompareAiContent() {
+  const [isMultiChatLimitOpen, setIsMultiChatLimitOpen] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -989,7 +991,7 @@ function CompareAiContent() {
     }
   };
 
-   const handleSendPrompt = (promptText: string, targetPanes?: ActiveProviderState[]) => {
+   const handleSendPrompt = async (promptText: string, targetPanes?: ActiveProviderState[]) => {
     let finalPrompt = promptText.trim();
     const activeImage = attachedImageBase64;
     
@@ -1001,6 +1003,28 @@ function CompareAiContent() {
     }
 
     if (!finalPrompt && selectedFiles.length === 0 && !activeImage) return;
+
+    // Pre-flight check for Multi Chat daily limit (Limited=0, Standard/Pro=20, Pro Max=50)
+    try {
+      const token = getAuthToken();
+      if (token) {
+        const apiBase =
+          typeof window !== "undefined" &&
+          (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+            ? "http://localhost:5000"
+            : "https://api.onechatai.ai";
+        const checkRes = await fetch(`${apiBase}/api/tools/multi-chat-limit-status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          if (checkData.limitReached) {
+            setIsMultiChatLimitOpen(true);
+            return;
+          }
+        }
+      }
+    } catch (_) {}
 
     const currentFileContent = fileContext;
 
@@ -1482,6 +1506,10 @@ function CompareAiContent() {
           </div>
         </div>
       </div>
+      <DailyMultiChatLimitModal
+        isOpen={isMultiChatLimitOpen}
+        onClose={() => setIsMultiChatLimitOpen(false)}
+      />
     </div>
   );
 }
