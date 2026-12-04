@@ -9,6 +9,9 @@ import React, {
 } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import AnalyzeFilesLimitModal, {
+  AnalyzeFilesModalMode,
+} from "@/components/AnalyzeFilesLimitModal";
 import {
   FileText,
   Sparkles,
@@ -204,6 +207,15 @@ export default function AnalyzeChatNextPage() {
   >([]);
   const [customChatInput, setCustomChatInput] = useState("");
   const [customChatLoading, setCustomChatLoading] = useState(false);
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [limitModalMode, setLimitModalMode] =
+    useState<AnalyzeFilesModalMode>("trialUnlock");
+  const [limitModalUsed, setLimitModalUsed] = useState<number | undefined>(
+    undefined,
+  );
+  const [limitModalMax, setLimitModalMax] = useState<number | undefined>(
+    undefined,
+  );
 
   // Multi-tab Excel support
   const [excelSheets, setExcelSheets] = useState<{
@@ -864,9 +876,41 @@ export default function AnalyzeChatNextPage() {
 
       if (!response.ok) {
         let errMessage = `Request failed (${response.status})`;
+        let errData: {
+          message?: string;
+          limitReached?: boolean;
+          requiresUpgrade?: boolean;
+          analyzeErrorType?: string;
+          usedCount?: number;
+          maxLimit?: number;
+        } = {};
         try {
-          errMessage = (await response.json())?.message || errMessage;
-        } catch (_) { }
+          errData = await response.json();
+          errMessage = errData?.message || errMessage;
+        } catch (_) {}
+
+        if (
+          response.status === 403 ||
+          response.status === 429 ||
+          errData?.limitReached ||
+          errData?.requiresUpgrade
+        ) {
+          setCustomChatMessages(currentMsgs);
+          setCustomChatInput(prompt);
+          setCustomChatLoading(false);
+          const errType = errData?.analyzeErrorType;
+          if (errType === "trial_locked") {
+            setLimitModalMode("trialUnlock");
+          } else if (errType === "pro_max_limit") {
+            setLimitModalMode("premiumLimit");
+          } else {
+            setLimitModalMode("standardLimit");
+          }
+          setLimitModalUsed(errData?.usedCount);
+          setLimitModalMax(errData?.maxLimit);
+          setLimitModalOpen(true);
+          return;
+        }
         throw new Error(errMessage);
       }
       if (!response.body)
@@ -1840,6 +1884,13 @@ export default function AnalyzeChatNextPage() {
             </div>
           )}
       </div>
+      <AnalyzeFilesLimitModal
+        isOpen={limitModalOpen}
+        mode={limitModalMode}
+        usedCount={limitModalUsed}
+        maxLimit={limitModalMax}
+        onClose={() => setLimitModalOpen(false)}
+      />
     </div>
   );
 }

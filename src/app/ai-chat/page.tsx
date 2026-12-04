@@ -868,6 +868,9 @@ function AiChatInner() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isDeepThinkActive, setIsDeepThinkActive] = useState(false);
   const [isDailyLimitModalOpen, setIsDailyLimitModalOpen] = useState(false);
+  const [deepResearchLimitMode, setDeepResearchLimitMode] = useState<
+    "limitedTrial" | "standardLimit" | "premiumLimit" | null
+  >(null);
   const [isModelLockModalOpen, setIsModelLockModalOpen] = useState(false);
   const [isLimitedTrial, setIsLimitedTrial] = useState(false);
 
@@ -1542,17 +1545,41 @@ ${aiLastAnswer.substring(0, 500)}`;
       promptText = cleanPrompt || "Analyze these files";
     }
 
-    // 🔥 PRE-FLIGHT CHECK: Verify daily chat limit from backend BEFORE sending prompt & adding bubble!
-    // Check for ALL users (Basic 5, Standard/Pro 50, Pro Max/Premium 100)
+    const urlModelParam = (searchParams.get("model") || "").toLowerCase();
+    const isDeepResearchRequest =
+      isDeepResearchMode ||
+      urlModelParam === "sonar-deep-research" ||
+      urlModelParam === "deep_research" ||
+      urlModelParam === "deep-research" ||
+      getCookie("chat_deep_research_mode") === "true" ||
+      (selectedProvider.toLowerCase() === "perplexity" &&
+        (selectedModel.slug === "sonar-deep-research" ||
+          selectedModel.name.toLowerCase().includes("deep research")));
+
+    // 🔥 PRE-FLIGHT CHECK: Verify daily limit from backend BEFORE sending prompt & adding bubble!
     try {
       const token = getAuthToken();
       if (token) {
-        const checkRes = await fetch(`${getApiBase()}/api/tools/chat-limit-status`, {
+        const limitEndpoint = isDeepResearchRequest
+          ? `${getApiBase()}/api/tools/deep-research-limit-status`
+          : `${getApiBase()}/api/tools/chat-limit-status`;
+        const checkRes = await fetch(limitEndpoint, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (checkRes.ok) {
           const checkData = await checkRes.json();
           if (checkData.limitReached) {
+            if (isDeepResearchRequest) {
+              const p = String(checkData.plan || "").toLowerCase().trim();
+              if (checkData.isLimitedTrial) {
+                setDeepResearchLimitMode("limitedTrial");
+              } else if (p === "pro_max" || p === "premium" || checkData.limit === 100) {
+                setDeepResearchLimitMode("premiumLimit");
+              } else {
+                setDeepResearchLimitMode("standardLimit");
+              }
+              return;
+            }
             setIsDailyLimitModalOpen(true);
             return;
           }
@@ -1625,7 +1652,7 @@ ${aiLastAnswer.substring(0, 500)}`;
         chatId: chatId,
         ischatehistry: true,
         max_tokens: 4000,
-        source: "model-chat-text",
+        source: isDeepResearchRequest ? "deep-research" : "model-chat-text",
         promptId: `${Date.now()}_${selectedProvider}`,
         system_prompt:
           "You are a helpful AI assistant in OneChat AI. Follow the user's instructions and provide accurate, helpful, and relevant responses.",
@@ -1647,13 +1674,33 @@ ${aiLastAnswer.substring(0, 500)}`;
       if (!res.ok) {
         let errorMsg = `${selectedProvider} is temporarily unavailable (${res.status}).`;
         let isLimitReached = res.status === 429;
+        let isDeepResearchLimit = false;
         try {
           const errData = await res.json();
           if (errData && errData.message) errorMsg = errData.message;
-          if (errData && (errData.limitReached || errData.limitType === "daily_chat_limit")) {
+          if (errData && errData.limitType === "daily_deep_research_limit") {
+            isDeepResearchLimit = true;
+            isLimitReached = false;
+          } else if (errData && (errData.limitReached || errData.limitType === "daily_chat_limit")) {
             isLimitReached = true;
           }
         } catch (_) {}
+
+        if (isDeepResearchLimit) {
+          setIsStreaming(false);
+          setMessages((prev) => prev.slice(0, prev.length - 1));
+          const p = (selectedModel.slug || "").toLowerCase();
+          setDeepResearchLimitMode(
+            errorMsg.toLowerCase().includes("limited trial")
+              ? "limitedTrial"
+              : errorMsg.includes("100")
+                ? "premiumLimit"
+                : p.includes("pro_max")
+                  ? "premiumLimit"
+                  : "standardLimit",
+          );
+          return;
+        }
 
         if (isLimitReached || errorMsg.toLowerCase().includes("daily limit") || errorMsg.toLowerCase().includes("rate limit")) {
           setIsStreaming(false);
@@ -2407,6 +2454,85 @@ ${aiLastAnswer.substring(0, 500)}`;
           title="Upgrade to Switch Models"
           description="Model version switching is locked on the Limited Free Trial. Upgrade your plan to unlock all advanced models and versions."
         />
+        {deepResearchLimitMode && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+            <div className="relative w-full max-w-[540px] rounded-2xl p-[2px] bg-gradient-to-br from-[#8B5CF6] via-[#EC4899] to-[#38BDF8] shadow-2xl">
+              <div className="rounded-[14px] bg-[#060714] p-6 text-white">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src="/assets/images/onechat.png"
+                      alt="OneChat AI"
+                      className="w-6 h-6 rounded-full"
+                    />
+                    <span className="font-bold text-base">OneChat AI</span>
+                  </div>
+                  <button
+                    onClick={() => setDeepResearchLimitMode(null)}
+                    className="text-white/70 hover:text-white text-xl leading-none px-1"
+                    aria-label="Close"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101329] border border-[#334155] text-xs font-semibold mb-3">
+                  Deep Research
+                </div>
+
+                <h3 className="text-2xl font-extrabold mb-2">
+                  {deepResearchLimitMode === "limitedTrial"
+                    ? "Unlock Deep Research"
+                    : "You've Reached Your Limit"}
+                </h3>
+                <p className="text-sm text-[#D1D5DB] mb-4">
+                  {deepResearchLimitMode === "limitedTrial"
+                    ? "Deep Research is not available on the Limited Trial plan. Upgrade to Standard or Premium to unlock."
+                    : deepResearchLimitMode === "premiumLimit"
+                      ? "You've used all 100 Deep Research requests for today on your Premium plan."
+                      : "You've used all 50 Deep Research requests for today on your Standard plan."}
+                </p>
+
+                {deepResearchLimitMode !== "limitedTrial" && (
+                  <div className="rounded-xl bg-[#1A0D1C] border border-[#F43F5E]/50 p-3.5 mb-4">
+                    <div className="text-sm font-bold mb-1">
+                      {deepResearchLimitMode === "premiumLimit"
+                        ? "Premium Plan Limit Reached"
+                        : "Standard Plan Limit Reached"}
+                    </div>
+                    <div className="text-xs text-[#E5E7EB] mb-2">
+                      {deepResearchLimitMode === "premiumLimit"
+                        ? "You've used 100 of 100 requests today."
+                        : "You've used 50 of 50 requests today."}
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-gradient-to-r from-[#EC4899] to-[#F9A8D4]" />
+                  </div>
+                )}
+
+                {deepResearchLimitMode === "premiumLimit" ? (
+                  <a
+                    href="mailto:support@onechatai.ai"
+                    className="w-full h-11 rounded-xl bg-gradient-to-r from-[#F472B6] via-[#8B5CF6] to-[#38BDF8] font-bold text-sm text-white flex items-center justify-center gap-2"
+                  >
+                    Contact Support →
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setDeepResearchLimitMode(null);
+                      window.location.href = "/pricing-plans";
+                    }}
+                    className="w-full h-11 rounded-xl bg-gradient-to-r from-[#F472B6] via-[#8B5CF6] to-[#38BDF8] font-bold text-sm text-white flex items-center justify-center gap-2"
+                  >
+                    {deepResearchLimitMode === "limitedTrial"
+                      ? "Upgrade Now →"
+                      : "Upgrade to Premium →"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

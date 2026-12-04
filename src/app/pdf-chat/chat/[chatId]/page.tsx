@@ -56,6 +56,7 @@ if (typeof window !== "undefined") {
 // 3. Dynamically import react-markdown and remark-gfm
 const ReactMarkdown = dynamic(() => import("react-markdown"), { ssr: false });
 import remarkGfm from "remark-gfm";
+import ChatPdfLimitModal, { ChatPdfModalMode } from "@/components/ChatPdfLimitModal";
 
 
 export interface ChatPdfMessage {
@@ -316,6 +317,42 @@ function ChatPdfInner() {
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
 
+    // Plan & Daily Limit states
+    const [userPlan, setUserPlan] = useState<string>("");
+    const [isTrialing, setIsTrialing] = useState<boolean>(false);
+    const [dailyUsedCount, setDailyUsedCount] = useState<number>(0);
+    const [dailyMaxLimit, setDailyMaxLimit] = useState<number>(0);
+    const [limitModalOpen, setLimitModalOpen] = useState<boolean>(false);
+    const [limitModalMode, setLimitModalMode] = useState<ChatPdfModalMode>("trialUnlock");
+    const [limitModalUsed, setLimitModalUsed] = useState<number | undefined>(undefined);
+    const [limitModalMax, setLimitModalMax] = useState<number | undefined>(undefined);
+
+    const fetchChatPdfUsage = useCallback(async () => {
+        try {
+            const token = getAuthToken();
+            if (!token) return;
+            const base = getApiServerBase();
+            const res = await fetch(`${base}/api/chat-pdf/usage`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data?.success) {
+                    setUserPlan((data.plan || "basic").toLowerCase().trim());
+                    setIsTrialing(Boolean(data.isTrialing));
+                    setDailyUsedCount(Number(data.usedCount) || 0);
+                    setDailyMaxLimit(Number(data.maxLimit) || 0);
+                }
+            }
+        } catch (err) {
+            console.error("Failed to fetch ChatPDF usage:", err);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchChatPdfUsage();
+    }, [fetchChatPdfUsage]);
+
     // Document states
     const [session, setSession] = useState<ChatPdfSession | null>(null);
     const [isLoadingSession, setIsLoadingSession] = useState(true);
@@ -403,6 +440,24 @@ function ChatPdfInner() {
             const activeId = targetChatId || session?.id || chatId;
             if (!prompt || !activeId || isSendingMessageRef.current) return;
 
+            // Plan & daily limit pre-check
+            const isLimitedBasic =
+                !isTrialing &&
+                (userPlan === "basic" || userPlan === "free" || userPlan === "none");
+            if (isLimitedBasic) {
+                setLimitModalMode("trialUnlock");
+                setLimitModalOpen(true);
+                return;
+            }
+            if (dailyMaxLimit > 0 && dailyUsedCount >= dailyMaxLimit) {
+                const isProMax = userPlan === "pro_max" || userPlan === "premium";
+                setLimitModalMode(isProMax ? "premiumLimit" : "standardLimit");
+                setLimitModalUsed(dailyUsedCount);
+                setLimitModalMax(dailyMaxLimit);
+                setLimitModalOpen(true);
+                return;
+            }
+
             setInputMessage("");
 
             const userMsgId = `user_${Date.now()}`;
@@ -443,12 +498,54 @@ function ChatPdfInner() {
 
                 if (!res.ok) {
                     let errorMsg = "Failed to get AI response.";
+                    let errData: {
+                        message?: string;
+                        limitReached?: boolean;
+                        requiresUpgrade?: boolean;
+                        chatPdfErrorType?: string;
+                        usedCount?: number;
+                        maxLimit?: number;
+                    } = {};
                     try {
-                        const errData = await res.json();
+                        errData = await res.json();
                         errorMsg = errData.message || errorMsg;
                     } catch {
                         // ignore
                     }
+
+                    const isLimitOrUpgrade =
+                        res.status === 403 ||
+                        res.status === 429 ||
+                        errData.limitReached === true ||
+                        errData.requiresUpgrade === true;
+
+                    if (isLimitOrUpgrade) {
+                        setMessages((prev) =>
+                            prev.filter(
+                                (m) => m.id !== userMsgId && m.id !== assistantMsgId,
+                            ),
+                        );
+                        setInputMessage(prompt);
+                        const errType = errData.chatPdfErrorType;
+                        if (errType === "trial_locked") {
+                            setLimitModalMode("trialUnlock");
+                        } else if (errType === "pro_max_limit") {
+                            setLimitModalMode("premiumLimit");
+                        } else if (errType === "pro_limit") {
+                            setLimitModalMode("standardLimit");
+                        } else {
+                            const isProMax =
+                                userPlan === "pro_max" || userPlan === "premium";
+                            setLimitModalMode(
+                                isProMax ? "premiumLimit" : "standardLimit",
+                            );
+                        }
+                        setLimitModalUsed(errData.usedCount);
+                        setLimitModalMax(errData.maxLimit);
+                        setLimitModalOpen(true);
+                        return;
+                    }
+
                     setMessages((prev) =>
                         prev.map((m) =>
                             m.id === assistantMsgId
@@ -511,6 +608,11 @@ function ChatPdfInner() {
                             // ignore json parse error
                         }
                     }
+                }
+
+                if (accumulatedText.trim()) {
+                    setDailyUsedCount((prev) => prev + 1);
+                    void fetchChatPdfUsage();
                 }
             } catch (err: unknown) {
                 console.error("Error sending message:", err);
@@ -1979,6 +2081,14 @@ function ChatPdfInner() {
                     </div>
                 </div>
             )}
+
+            <ChatPdfLimitModal
+                isOpen={limitModalOpen}
+                mode={limitModalMode}
+                usedCount={limitModalUsed}
+                maxLimit={limitModalMax}
+                onClose={() => setLimitModalOpen(false)}
+            />
         </div>
     );
 }
