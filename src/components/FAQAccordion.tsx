@@ -52,7 +52,7 @@ export default function FAQAccordion({ onOpenAuth, onCTA }: FAQAccordionProps) {
   const handleButtonClick = () => {
     const attribution: RegistrationCTAInput = {
       cta_id: "faq_start_trial",
-      cta_label: "Start 7-Day Free Trial",
+      cta_label: "Get Started Free",
       section_id: "faq",
       section_label: "Questions? We've got answers.",
       page: "landing_page",
@@ -166,7 +166,7 @@ export default function FAQAccordion({ onOpenAuth, onCTA }: FAQAccordionProps) {
             // className="px-14 py-5 rounded-2xl text-lg sm:text-xl font-bold text-white bg-gradient-to-r from-[#00A3FF] via-[#8B5CF6] to-[#FF2ED9] shadow-[0_8px_32px_rgba(0,163,255,0.35)] transition-all hover:scale-105 cursor-pointer"
             className="group cursor-pointer inline-flex items-center justify-center gap-2 px-10 sm:px-14 py-4 sm:py-5 rounded-2xl text-lg sm:text-2xl font-bold text-white bg-gradient-to-r from-[#00A3FF] via-[#8B5CF6] to-[#FF2ED9] shadow-[0_0_30px_rgba(0,163,255,0.45)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,46,217,0.55)] active:scale-[0.98]"
           >
-            Start 7-Day Free Trial
+            Get Started Free
           </button>
         </div>
       </div>

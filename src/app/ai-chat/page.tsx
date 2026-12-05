@@ -29,12 +29,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   ArrowLeft,
+  Bookmark,
 } from "lucide-react";
 import { PROVIDER_MODELS, AIModelItem } from "@/constants/providerModelsHelper";
 import { extractTextFromFile } from "@/lib/extractFileText";
 import { ModelSpecificSearchInput } from "./ModelSpecificSearchInput";
 import { getApiBase } from "@/lib/apiBase";
 import { DailyChatLimitModal } from "@/components/DailyChatLimitModal";
+import {
+  SaveToWorkspaceModal,
+  isWorkspaceRestrictedUser,
+} from "@/components/SaveToWorkspaceModal";
 
 // Type declarations for Web Speech API
 declare global {
@@ -873,6 +878,11 @@ function AiChatInner() {
   >(null);
   const [isModelLockModalOpen, setIsModelLockModalOpen] = useState(false);
   const [isLimitedTrial, setIsLimitedTrial] = useState(false);
+  const [workspaceContentToSave, setWorkspaceContentToSave] = useState<string | null>(null);
+  const [workspaceToast, setWorkspaceToast] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     setIsLimitedTrial(checkIsLimitedTrialUser());
@@ -2215,6 +2225,25 @@ ${aiLastAnswer.substring(0, 500)}`;
                           {msg.content && !isStreaming && (
                             <div className="flex items-center gap-2 mt-3 pt-1">
                               <CopyButton text={msg.content} />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const token = getAuthToken();
+                                  if (!token) {
+                                    setWorkspaceToast({
+                                      success: false,
+                                      message: "Please log in to save to workspace.",
+                                    });
+                                    setTimeout(() => setWorkspaceToast(null), 3000);
+                                    return;
+                                  }
+                                  setWorkspaceContentToSave(msg.content);
+                                }}
+                                className="p-1 rounded-md text-gray-500 hover:text-white hover:bg-[#181C2B] transition cursor-pointer"
+                                title="Save to workspace"
+                              >
+                                <Bookmark className="w-3.5 h-3.5" />
+                              </button>
 
                               {/* Perplexity Sources Pill Button (matching Flutter's _buildSourcesPillButton & Image 2) */}
                               {selectedProvider.toLowerCase() ===
@@ -2531,6 +2560,28 @@ ${aiLastAnswer.substring(0, 500)}`;
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        <SaveToWorkspaceModal
+          isOpen={workspaceContentToSave !== null}
+          contentToSave={workspaceContentToSave ?? ""}
+          authToken={getAuthToken()}
+          isRestrictedUser={isWorkspaceRestrictedUser()}
+          onClose={() => setWorkspaceContentToSave(null)}
+          onSaved={(success, message) => {
+            setWorkspaceToast({ success, message });
+            setTimeout(() => setWorkspaceToast(null), 3000);
+          }}
+        />
+
+        {workspaceToast && (
+          <div
+            className={`fixed bottom-6 right-6 z-50 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${
+              workspaceToast.success ? "bg-emerald-600" : "bg-red-600"
+            }`}
+          >
+            {workspaceToast.message}
           </div>
         )}
       </div>

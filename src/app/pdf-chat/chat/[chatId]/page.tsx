@@ -28,12 +28,17 @@ import {
     X,
     Mic,
     Copy,
+    Bookmark,
     FileSpreadsheet,
     AlertTriangle,
 } from "lucide-react";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import { getApiServerBase } from "@/lib/apiBase";
+import {
+    SaveToWorkspaceModal,
+    isWorkspaceRestrictedUser,
+} from "@/components/SaveToWorkspaceModal";
 
   
 
@@ -326,6 +331,7 @@ function ChatPdfInner() {
     const [limitModalMode, setLimitModalMode] = useState<ChatPdfModalMode>("trialUnlock");
     const [limitModalUsed, setLimitModalUsed] = useState<number | undefined>(undefined);
     const [limitModalMax, setLimitModalMax] = useState<number | undefined>(undefined);
+    const [workspaceContentToSave, setWorkspaceContentToSave] = useState<string | null>(null);
 
     const fetchChatPdfUsage = useCallback(async () => {
         try {
@@ -1835,6 +1841,21 @@ function ChatPdfInner() {
                                                     >
                                                         <Copy className="w-3.5 h-3.5" />
                                                     </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const token = getAuthToken();
+                                                            if (!token) {
+                                                                showToast("Please log in to save to workspace");
+                                                                return;
+                                                            }
+                                                            setWorkspaceContentToSave(msg.content);
+                                                        }}
+                                                        className="p-1 rounded text-slate-400 hover:text-white transition cursor-pointer"
+                                                        title="Save to workspace"
+                                                    >
+                                                        <Bookmark className="w-3.5 h-3.5" />
+                                                    </button>
                                                 </div>
 
                                                 <div className="w-full text-sm text-[#E2E8F0] leading-relaxed">
@@ -2088,6 +2109,15 @@ function ChatPdfInner() {
                 usedCount={limitModalUsed}
                 maxLimit={limitModalMax}
                 onClose={() => setLimitModalOpen(false)}
+            />
+
+            <SaveToWorkspaceModal
+                isOpen={workspaceContentToSave !== null}
+                contentToSave={workspaceContentToSave ?? ""}
+                authToken={getAuthToken()}
+                isRestrictedUser={isWorkspaceRestrictedUser()}
+                onClose={() => setWorkspaceContentToSave(null)}
+                onSaved={(_, message) => showToast(message)}
             />
         </div>
     );

@@ -7,6 +7,10 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DailyMultiChatLimitModal } from "@/components/DailyMultiChatLimitModal";
 import {
+  SaveToWorkspaceModal,
+  isWorkspaceRestrictedUser,
+} from "@/components/SaveToWorkspaceModal";
+import {
   ChevronDown,
   Plus,
   Mic,
@@ -16,6 +20,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Bookmark,
   CheckCheck,
   X,
   FileText,
@@ -507,6 +512,11 @@ function CopyButton({ text }: { text: string }) {
 
 function CompareAiContent() {
   const [isMultiChatLimitOpen, setIsMultiChatLimitOpen] = useState(false);
+  const [workspaceContentToSave, setWorkspaceContentToSave] = useState<string | null>(null);
+  const [workspaceToast, setWorkspaceToast] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -873,12 +883,34 @@ function CompareAiContent() {
 
       if (!res.ok) {
         let errorMsg = `${provider} is temporarily unavailable (${res.status}).`;
+        let isLimitError = false;
         try {
           const errData = await res.json();
           if (errData && errData.message) {
             errorMsg = errData.message;
           }
+          if (
+            res.status === 403 &&
+            (errData?.limitReached || errData?.limitType === "daily_chat_limit")
+          ) {
+            isLimitError = true;
+          }
         } catch (_) {}
+
+        if (isLimitError) {
+          setIsMultiChatLimitOpen(true);
+          setProviderPanes((prev) => {
+            if (!prev[paneIndex]) return prev;
+            const copy = [...prev];
+            const msgs = [...copy[paneIndex].messages];
+            if (msgs.length > 0 && msgs[msgs.length - 1].role === "assistant") {
+              msgs.pop();
+            }
+            copy[paneIndex] = { ...copy[paneIndex], messages: msgs, isStreaming: false };
+            return copy;
+          });
+          return;
+        }
 
         const lowerMsg = errorMsg.toLowerCase();
         if (
@@ -1008,11 +1040,7 @@ function CompareAiContent() {
     try {
       const token = getAuthToken();
       if (token) {
-        const apiBase =
-          typeof window !== "undefined" &&
-          (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-            ? "http://localhost:5000"
-            : "https://api.onechatai.ai";
+        const apiBase = getApiBase();
         const checkRes = await fetch(`${apiBase}/api/tools/multi-chat-limit-status`, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -1344,6 +1372,25 @@ function CompareAiContent() {
                                   {msg.content && msg.content !== "Stopped" && !pane.isStreaming && (
                                     <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 mt-3">
                                       <CopyButton text={msg.content} />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const token = getAuthToken();
+                                          if (!token) {
+                                            setWorkspaceToast({
+                                              success: false,
+                                              message: "Please log in to save to workspace.",
+                                            });
+                                            setTimeout(() => setWorkspaceToast(null), 3000);
+                                            return;
+                                          }
+                                          setWorkspaceContentToSave(msg.content);
+                                        }}
+                                        className="p-1.5 rounded-lg bg-[#181C2B] border border-[#252A40] text-gray-400 hover:text-white hover:bg-[#22273D] transition shadow-md cursor-pointer"
+                                        title="Save to workspace"
+                                      >
+                                        <Bookmark className="w-4 h-4" />
+                                      </button>
                                     </div>
                                   )}
                                 </div>
@@ -1510,6 +1557,28 @@ function CompareAiContent() {
         isOpen={isMultiChatLimitOpen}
         onClose={() => setIsMultiChatLimitOpen(false)}
       />
+
+      <SaveToWorkspaceModal
+        isOpen={workspaceContentToSave !== null}
+        contentToSave={workspaceContentToSave ?? ""}
+        authToken={getAuthToken()}
+        isRestrictedUser={isWorkspaceRestrictedUser()}
+        onClose={() => setWorkspaceContentToSave(null)}
+        onSaved={(success, message) => {
+          setWorkspaceToast({ success, message });
+          setTimeout(() => setWorkspaceToast(null), 3000);
+        }}
+      />
+
+      {workspaceToast && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${
+            workspaceToast.success ? "bg-emerald-600" : "bg-red-600"
+          }`}
+        >
+          {workspaceToast.message}
+        </div>
+      )}
     </div>
   );
 }

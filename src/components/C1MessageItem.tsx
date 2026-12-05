@@ -14,7 +14,12 @@ import {
   Sparkles,
   Maximize2,
   X,
+  Bookmark,
 } from "lucide-react";
+import {
+  SaveToWorkspaceModal,
+  isWorkspaceRestrictedUser,
+} from "@/components/SaveToWorkspaceModal";
 
 const C1Component = dynamic(
   () => import("@thesysai/genui-sdk").then((mod) => mod.C1Component),
@@ -58,6 +63,8 @@ export const C1MessageItem: React.FC<C1MessageItemProps> = ({
   const [lightboxImageSrc, setLightboxImageSrc] = useState<string | null>(null);
   const [lightboxLoading, setLightboxLoading] = useState<boolean>(false);
   const [lightboxDropdownOpen, setLightboxDropdownOpen] = useState<boolean>(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState<boolean>(false);
+  const [workspaceContent, setWorkspaceContent] = useState<string>("");
 
   useEffect(() => {
     if (toastMessage) {
@@ -1191,30 +1198,52 @@ export const C1MessageItem: React.FC<C1MessageItemProps> = ({
         ref={containerRef}
         className="rounded-2xl border border-slate-200/20 dark:border-[#1E223D] bg-white dark:bg-[#070914] text-slate-900 dark:text-[#F8FAFC] p-3 sm:p-5 shadow-lg relative"
       >
-        {/* Top-Right "Share all charts" button when multiple charts exist in this response */}
-        {!isStreaming && detectedItems.length > 1 && (
-          <div className="chart-action-overlay absolute top-5 right-4 sm:top-6 sm:right-6 z-30 flex items-center rounded-lg border border-[#292D49] bg-[#0E1222]/95 p-1 shadow-2xl backdrop-blur-md transition-all hover:border-[#7564F6]">
-            <div className="relative group/shareall">
+        {/* Top-Right Save to Workspace & "Share all charts" buttons */}
+        {!isStreaming && (
+          <div className="chart-action-overlay absolute top-5 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-1 rounded-lg border border-[#292D49] bg-[#0E1222]/95 p-1 shadow-2xl backdrop-blur-md transition-all hover:border-[#7564F6]">
+            <div className="relative group/savews">
               <button
                 type="button"
-                onClick={handleShareAll}
-                disabled={sharingAll}
-                className="flex items-center justify-center rounded-md p-1.5 text-xs font-medium text-slate-300 transition hover:bg-[#7564F6]/20 hover:text-white cursor-pointer active:scale-95 disabled:opacity-50 !bg-transparent"
-                aria-label="Share all charts in this Single response"
+                onClick={() => {
+                  if (!authToken) {
+                    setToastMessage("Please log in to save to workspace.");
+                    return;
+                  }
+                  const text =
+                    containerRef.current?.innerText?.trim() || message.content;
+                  setWorkspaceContent(text);
+                  setWorkspaceOpen(true);
+                }}
+                className="flex items-center justify-center rounded-md p-1.5 text-xs font-medium text-slate-300 transition hover:bg-[#7564F6]/20 hover:text-white cursor-pointer active:scale-95 !bg-transparent"
+                aria-label="Save to workspace"
+                title="Save to workspace"
               >
-                {sharingAll ? (
-                  <Loader2 className="h-[19px] w-[19px] sm:h-5 sm:w-5 animate-spin text-[#7564F6] shrink-0" />
-                ) : (
-                  <Share2 className="h-[19px] w-[19px] sm:h-5 sm:w-5 text-slate-400 group-hover/shareall:text-white transition-colors shrink-0" />
-                )}
+                <Bookmark className="h-[19px] w-[19px] sm:h-5 sm:w-5 text-slate-400 group-hover/savews:text-white transition-colors shrink-0" />
               </button>
-
-              {/* Tooltip: "Share all charts in this Single response" */}
-              <div className="pointer-events-none absolute top-full right-0 mt-2 hidden group-hover/shareall:flex items-center whitespace-nowrap rounded-md bg-[#181B34] border border-[#292D49] px-2.5 py-1 text-[11px] font-medium text-slate-200 shadow-2xl z-50 animate-in fade-in zoom-in-95">
-                Share all charts in this Single response
-                <div className="absolute bottom-full right-3 -mb-px border-4 border-transparent border-b-[#181B34]" />
-              </div>
             </div>
+            {detectedItems.length > 1 && (
+              <div className="relative group/shareall">
+                <button
+                  type="button"
+                  onClick={handleShareAll}
+                  disabled={sharingAll}
+                  className="flex items-center justify-center rounded-md p-1.5 text-xs font-medium text-slate-300 transition hover:bg-[#7564F6]/20 hover:text-white cursor-pointer active:scale-95 disabled:opacity-50 !bg-transparent"
+                  aria-label="Share all charts in this Single response"
+                >
+                  {sharingAll ? (
+                    <Loader2 className="h-[19px] w-[19px] sm:h-5 sm:w-5 animate-spin text-[#7564F6] shrink-0" />
+                  ) : (
+                    <Share2 className="h-[19px] w-[19px] sm:h-5 sm:w-5 text-slate-400 group-hover/shareall:text-white transition-colors shrink-0" />
+                  )}
+                </button>
+
+                {/* Tooltip: "Share all charts in this Single response" */}
+                <div className="pointer-events-none absolute top-full right-0 mt-2 hidden group-hover/shareall:flex items-center whitespace-nowrap rounded-md bg-[#181B34] border border-[#292D49] px-2.5 py-1 text-[11px] font-medium text-slate-200 shadow-2xl z-50 animate-in fade-in zoom-in-95">
+                  Share all charts in this Single response
+                  <div className="absolute bottom-full right-3 -mb-px border-4 border-transparent border-b-[#181B34]" />
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -1531,6 +1560,14 @@ export const C1MessageItem: React.FC<C1MessageItemProps> = ({
         );
       })()}
 
+      <SaveToWorkspaceModal
+        isOpen={workspaceOpen}
+        contentToSave={workspaceContent}
+        authToken={authToken}
+        isRestrictedUser={isWorkspaceRestrictedUser()}
+        onClose={() => setWorkspaceOpen(false)}
+        onSaved={(_, msg) => setToastMessage(msg)}
+      />
     </div>
   );
 };

@@ -12,7 +12,12 @@ import {
   Sparkles,
   Maximize2,
   X,
+  Bookmark,
 } from "lucide-react";
+import {
+  SaveToWorkspaceModal,
+  isWorkspaceRestrictedUser,
+} from "@/components/SaveToWorkspaceModal";
 
 interface C1MessageActionsProps {
   messageId: string;
@@ -39,6 +44,7 @@ export const C1MessageActions: React.FC<C1MessageActionsProps> = ({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxImageSrc, setLightboxImageSrc] = useState<string | null>(null);
   const [lightboxLoading, setLightboxLoading] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -592,8 +598,24 @@ export const C1MessageActions: React.FC<C1MessageActionsProps> = ({
           <span>OneChat AI Insights</span>
         </div>
 
-        {/* Action Buttons: Full View, Share & Download */}
+        {/* Action Buttons: Full View, Save to Workspace, Share & Download */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (!authToken) {
+                setToastMessage("Please log in to save to workspace.");
+                setTimeout(() => setToastMessage(null), 3000);
+                return;
+              }
+              setWorkspaceOpen(true);
+            }}
+            className="flex items-center justify-center rounded-md border border-[#292D49] bg-[#0E1222] p-1.5 text-slate-400 transition hover:border-[#7564F6] hover:bg-[#7564F6]/10 hover:text-white active:scale-95 cursor-pointer"
+            title="Save to workspace"
+            aria-label="Save to workspace"
+          >
+            <Bookmark className="h-4 w-4" />
+          </button>
           {/* Download Dropdown */}
           <div className="relative group/dl" ref={dropdownRef}>
             <button
@@ -785,6 +807,18 @@ export const C1MessageActions: React.FC<C1MessageActionsProps> = ({
           </div>
         );
       })()}
+
+      <SaveToWorkspaceModal
+        isOpen={workspaceOpen}
+        contentToSave={content}
+        authToken={authToken}
+        isRestrictedUser={isWorkspaceRestrictedUser()}
+        onClose={() => setWorkspaceOpen(false)}
+        onSaved={(_, message) => {
+          setToastMessage(message);
+          setTimeout(() => setToastMessage(null), 3000);
+        }}
+      />
     </>
   );
 };
