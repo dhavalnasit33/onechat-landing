@@ -6,6 +6,7 @@ import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DailyMultiChatLimitModal } from "@/components/DailyMultiChatLimitModal";
+import { totalBytesOfFiles, validateFileSelection } from "@/utils/uploadLimits";
 import {
   SaveToWorkspaceModal,
   isWorkspaceRestrictedUser,
@@ -645,8 +646,11 @@ function CompareAiContent() {
         // Flutter format: data?.data?.user અથવા data?.user
         const userData = data?.data?.user || data?.user;
         if (userData) {
-          const plan = (userData.plan || "basic").toLowerCase().trim();
+          const plan = (userData.plan || "free").toLowerCase().trim();
           setUserPlan(plan);
+          if (userData.subscription_status === "trialing") {
+            setUserPlan("trial");
+          }
           
           const limit = (plan === "pro_max" || plan === "premium") ? 100 : 50;
           setDailyLimit(limit);
@@ -734,12 +738,23 @@ function CompareAiContent() {
     if (!files || files.length === 0) return;
     const newFiles = Array.from(files);
 
-    const combinedFiles = [...selectedFiles];
-    for (const f of newFiles) {
-      if (!combinedFiles.some((existing) => existing.name === f.name && existing.size === f.size)) {
-        combinedFiles.push(f);
-      }
+    const uniqueNewFiles = newFiles.filter(
+      (f) => !selectedFiles.some((existing) => existing.name === f.name && existing.size === f.size)
+    );
+    const validation = validateFileSelection("aiChat", selectedFiles, uniqueNewFiles, {
+      plan: userPlan,
+      isTrialing: userPlan === "trial",
+    });
+    if (!validation.allowed) {
+      setWorkspaceToast({
+        success: false,
+        message: validation.errorMessage || "File upload limit exceeded.",
+      });
+      setTimeout(() => setWorkspaceToast(null), 3500);
+      return;
     }
+
+    const combinedFiles = [...selectedFiles, ...uniqueNewFiles];
     setSelectedFiles(combinedFiles);
     await reprocessFiles(combinedFiles);
   };
@@ -872,6 +887,10 @@ function CompareAiContent() {
       };
       if (imageUrl) {
         payload.imageUrl = imageUrl;
+      }
+      if (selectedFiles.length > 0) {
+        payload.fileCount = selectedFiles.length;
+        payload.totalFileSizeBytes = totalBytesOfFiles(selectedFiles);
       }
 
       const res = await fetch(`${base}/api/tools/ai/general-stream`, {

@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
+import { totalBytesOfFiles, validateFileSelection } from "@/utils/uploadLimits";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useDropzone } from "react-dropzone";
@@ -878,6 +879,33 @@ function AiChatInner() {
   >(null);
   const [isModelLockModalOpen, setIsModelLockModalOpen] = useState(false);
   const [isLimitedTrial, setIsLimitedTrial] = useState(false);
+  const [userPlan, setUserPlan] = useState<string>("");
+
+  useEffect(() => {
+    const token = getAuthToken();
+    if (!token) return;
+    fetch(`${getApiBase()}/api/users/me`, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        const userData = data?.data?.user || data?.user;
+        if (userData) {
+          const plan = String(userData.plan || "free").toLowerCase().trim();
+          const trialing = userData.subscription_status === "trialing";
+          setUserPlan(plan);
+          if (trialing || plan === "free" || plan === "basic" || plan === "") {
+            setIsLimitedTrial(true);
+          } else {
+            setIsLimitedTrial(false);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [workspaceContentToSave, setWorkspaceContentToSave] = useState<string | null>(null);
   const [workspaceToast, setWorkspaceToast] = useState<{
     success: boolean;
@@ -1670,6 +1698,10 @@ ${aiLastAnswer.substring(0, 500)}`;
       if (activeImage) {
         payload.imageUrl = activeImage;
       }
+      if (filesToProcess.length > 0) {
+        payload.fileCount = filesToProcess.length;
+        payload.totalFileSizeBytes = totalBytesOfFiles(filesToProcess);
+      }
 
       const res = await fetch(`${getApiBase()}/api/tools/ai/general-stream`, {
         method: "POST",
@@ -1857,8 +1889,18 @@ ${aiLastAnswer.substring(0, 500)}`;
   // Drag and Drop using react-dropzone
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
-      if (selectedFiles.length + acceptedFiles.length > 10) {
-        showToast("You can only upload up to 10 files at once");
+      const isDeep =
+        isDeepResearchMode ||
+        selectedModel.slug === "sonar-deep-research" ||
+        selectedModel.name.toLowerCase().includes("deep research");
+      const validation = validateFileSelection(
+        isDeep ? "deepResearch" : "aiChat",
+        selectedFiles,
+        acceptedFiles,
+        { plan: userPlan, isTrialing: isLimitedTrial }
+      );
+      if (!validation.allowed) {
+        showToast(validation.errorMessage || "File upload limit exceeded.");
         return;
       }
       setSelectedFiles((prev) => [...prev, ...acceptedFiles]);
@@ -2339,6 +2381,7 @@ ${aiLastAnswer.substring(0, 500)}`;
               handleSendMessage(overridePrompt)
             }
             isLimitedTrial={isLimitedTrial}
+            userPlan={userPlan}
             onShowLimitPopup={() => setIsModelLockModalOpen(true)}
             isDeepThinkActive={isDeepThinkActive}
             setIsDeepThinkActive={setIsDeepThinkActive}

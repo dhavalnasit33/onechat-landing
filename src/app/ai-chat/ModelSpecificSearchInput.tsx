@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { validateFileSelection } from "@/utils/uploadLimits";
 import {
   Plus,
   Mic,
@@ -38,6 +39,7 @@ interface SearchInputProps {
   isStreaming: boolean;
   onSendMessage: (overridePrompt?: string) => void;
   isLimitedTrial?: boolean;
+  userPlan?: string;
   onShowLimitPopup?: () => void;
   // DeepThink state
   isDeepThinkActive: boolean;
@@ -61,6 +63,7 @@ export const ModelSpecificSearchInput: React.FC<SearchInputProps> = ({
   isStreaming,
   onSendMessage,
   isLimitedTrial = false,
+  userPlan,
   onShowLimitPopup,
   isDeepThinkActive,
   setIsDeepThinkActive,
@@ -182,10 +185,21 @@ export const ModelSpecificSearchInput: React.FC<SearchInputProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const filesArr = Array.from(e.target.files);
-      if (selectedFiles.length + filesArr.length > 10) {
+      const isDeep =
+        isPerplexityDeep ||
+        selectedModel.slug === "sonar-deep-research" ||
+        selectedModel.name.toLowerCase().includes("deep research");
+      const validation = validateFileSelection(
+        isDeep ? "deepResearch" : "aiChat",
+        selectedFiles,
+        filesArr,
+        { plan: userPlan, isTrialing: isLimitedTrial }
+      );
+      if (!validation.allowed) {
         if (onShowToast) {
-          onShowToast("You can only upload up to 10 files at once");
+          onShowToast(validation.errorMessage || "File upload limit exceeded.");
         }
+        e.target.value = "";
         return;
       }
       onAddFiles(filesArr);
