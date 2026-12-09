@@ -115,7 +115,7 @@ export default function TemplatesShowcase({ onOpenAuth, onCTA }: TemplatesShowca
       handleRegistrationCTA(attribution, onOpenAuth);
     } else {
       handleRegistrationCTA(attribution);
-      window.location.href = "/generate-ai-videos";
+      window.location.href = "/multi-chat";
     }
   };
 

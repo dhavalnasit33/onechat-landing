@@ -207,7 +207,7 @@ export default function FeaturesList({ onOpenAuth, onCTA, type = "all" }: Featur
                           handleRegistrationCTA(attribution, onOpenAuth);
                         } else {
                           handleRegistrationCTA(attribution);
-                          window.location.href = "/generate-ai-videos";
+                          window.location.href = "/multi-chat";
                         }
                       }}
                       className="group cursor-pointer inline-flex items-center justify-center gap-2 px-8 sm:px-10 py-3.5 sm:py-4.5 rounded-2xl text-base sm:text-lg font-bold text-white bg-gradient-to-r from-[#00A3FF] via-[#8B5CF6] to-[#FF2ED9] shadow-[0_0_30px_rgba(0,163,255,0.45)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,46,217,0.55)] active:scale-[0.98] whitespace-nowrap"

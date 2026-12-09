@@ -63,7 +63,7 @@ export default function FAQAccordion({ onOpenAuth, onCTA }: FAQAccordionProps) {
       handleRegistrationCTA(attribution, onOpenAuth);
     } else {
       handleRegistrationCTA(attribution);
-      window.location.href = "/generate-ai-videos";
+      window.location.href = "/multi-chat";
     }
   };
 
