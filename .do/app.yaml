@@ -1,0 +1,10 @@
+name: onechat-legacy-archive
+region: nyc
+static_sites:
+  - name: onechat-legacy-archive
+    source_dir: /
+    output_dir: /
+    index_document: index.html
+    catchall_document: flutter.html
+    routes:
+      - path: /

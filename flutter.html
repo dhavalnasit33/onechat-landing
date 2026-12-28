@@ -1,0 +1,1123 @@
+<!doctype html>
+<html>
+  <head>
+    <base href="/" />
+
+    <!-- Archive Mode: Analytics (GTM) disabled; external API guard active -->
+    <script>
+      (function () {
+        if (typeof window === "undefined") return;
+        var blocked = /(archive\.invalid|api\.onechatai\.ai|localhost:5000|127\.0\.0\.1:5000|ipapi\.co|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firestore\.googleapis\.com|googletagmanager\.com|mixpanel\.com|hotjar\.com|redditstatic\.com|connect\.facebook\.net|accounts\.google\.com|apis\.google\.com|document\.onechatai\.ai|design\.onechatai\.ai|project\.onechatai\.ai|cloudinary\.com)/i;
+        var origFetch = window.fetch;
+        if (origFetch) {
+          window.fetch = function (input) {
+            var url = typeof input === "string" ? input : (input && input.url) || "";
+            if (blocked.test(url)) {
+              return Promise.resolve(
+                new Response(JSON.stringify({ archived: true, disabled: true, success: false, message: "Disabled in archive mode" }), {
+                  status: 200,
+                  headers: { "Content-Type": "application/json" }
+                })
+              );
+            }
+            return origFetch.apply(this, arguments);
+          };
+        }
+        var OrigXHR = window.XMLHttpRequest;
+        if (OrigXHR) {
+          var origOpen = OrigXHR.prototype.open;
+          OrigXHR.prototype.open = function (method, url) {
+            this._ocBlocked = typeof url === "string" && blocked.test(url);
+            return origOpen.apply(this, arguments);
+          };
+          var origSend = OrigXHR.prototype.send;
+          OrigXHR.prototype.send = function () {
+            if (this._ocBlocked) {
+              var self = this;
+              setTimeout(function () {
+                try {
+                  Object.defineProperty(self, "readyState", { value: 4, configurable: true });
+                  Object.defineProperty(self, "status", { value: 200, configurable: true });
+                  Object.defineProperty(self, "responseText", { value: '{"archived":true,"disabled":true}', configurable: true });
+                  if (self.onreadystatechange) self.onreadystatechange();
+                  if (self.onload) self.onload();
+                } catch (e) {}
+              }, 0);
+              return;
+            }
+            return origSend.apply(this, arguments);
+          };
+        }
+      })();
+    </script>
+
+    <meta charset="UTF-8" />
+
+    <!-- ✅ Aggressive Caching Control: Forces browser to re-validate index.html -->
+    <meta
+      http-equiv="Cache-Control"
+      content="no-cache, no-store, must-revalidate"
+    />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+    <script>
+      (async function forceUpdateCheck() {
+        try {
+          const reloadKey = "deferred_load_failure_retry";
+
+          // 1. Fetch version.json (with cache-busting)
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+          const response = await fetch(
+            "/version.json?v=" + new Date().getTime(),
+            {
+              cache: "no-store",
+              signal: controller.signal,
+            },
+          );
+          clearTimeout(timeoutId);
+          const data = await response.json();
+          const latestVersion =
+            typeof data?.version === "string" ? data.version : null;
+
+          if (!latestVersion) return;
+
+          const currentVersion =
+            window.localStorage.getItem("force_app_version");
+
+          // 2. If versions don't match, or if a deferred load just failed, NUKE everything.
+          const deferredFailure = window.sessionStorage.getItem(reloadKey);
+
+          if (
+            (currentVersion && currentVersion !== latestVersion) ||
+            deferredFailure
+          ) {
+            console.log(
+              "⚠️ Maintenance: Cleansing cache for version update...",
+            );
+
+            // Clear failure flags so they don't persist after cleanup
+            window.sessionStorage.removeItem(reloadKey);
+
+            // Full nuke of storage to ensure no stale data survives
+            window.localStorage.clear();
+            window.sessionStorage.clear();
+
+            // Clear specific cookies
+            document.cookie =
+              "FBSESSION=; Max-Age=0; path=/; Domain=." +
+              window.location.hostname;
+            document.cookie = "FBSESSION=; Max-Age=0; path=/";
+
+            // Save new version
+            window.localStorage.setItem("force_app_version", latestVersion);
+
+            // Unregister SWs
+            if ("serviceWorker" in navigator) {
+              const registrations =
+                await navigator.serviceWorker.getRegistrations();
+              for (let r of registrations) {
+                await r.unregister();
+              }
+            }
+
+            // Force fresh reload
+            window.location.reload();
+          } else if (!currentVersion) {
+            window.localStorage.setItem("force_app_version", latestVersion);
+          }
+        } catch (e) {
+          console.warn("Update check skipped:", e);
+        }
+      })();
+    </script>
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="50+ AI-powered tools to boost your productivity, automate tasks, and get instant results."
+    />
+    <meta name="app-version" content="2026-02-18-v1" />
+    <meta name="keywords" content="AI tools, automation, productivity" />
+    <link rel="canonical" href="https://onechatai.ai/" />
+    <!-- ✅ Social Media Preview -->
+    <meta
+      property="og:title"
+      content="OneChat AI - AI Tools for Productivity & Automation"
+    />
+    <meta
+      property="og:description"
+      content="50+ AI-powered tools to boost your productivity, automate tasks, and get instant results."
+    />
+
+    <meta
+      property="og:image"
+      content="https://api.onechatai.ai/uploads/favicon/1776929329424-pwa-icon-512.png"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://onechatai.ai" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="OneChat AI - AI Tools for Productivity & Automation"
+    />
+    <meta
+      name="twitter:description"
+      content="50+ AI-powered tools to boost your productivity, automate tasks, and get instant results."
+    />
+    <meta
+      name="twitter:image"
+      content="https://api.onechatai.ai/uploads/favicon/1776929329424-pwa-icon-512.png"
+    />
+    <meta name="twitter:url" content="https://onechatai.ai" />
+    <!-- ✅ SEO-friendly visible images (for crawlers like Ahrefs) -->
+    <!--        <img src="assets/images/onechat.png"-->
+    <!--             alt="OneChat AI Logo" title="OneChat AI Logo" width="200" height="200" />-->
+    <!--        <img src="/assets/images/coin.png" alt="Coin icon used in OneChat AI" title="Coin Icon" width="200" height="200" />-->
+
+    <!-- 🚀 FAST BOOT FONTS: Only load the core brand font (Space Grotesk) early. 
+       Material Symbols & other variants are moved below to avoid blocking first paint. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Material+Icons&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&display=swap"
+    />
+
+    <!-- privacy-policy -->
+    <!--    <link rel="stylesheet" href="https://onechatai.ai/privacy-policy" />-->
+
+    <!--    &lt;!&ndash; terms-of-service &ndash;&gt;-->
+    <!--    <link rel="stylesheet" href="https://onechatai.ai/terms-of-service" />-->
+
+    <!-- iOS meta tags & icons -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="OneChat AI" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icons/Icon-192.png" />
+    <!-- Schedule-X Theme -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@schedule-x/theme-default@2.2.0/dist/index.css"
+    />
+
+    <!-- Preact Dependencies (Required for Schedule-X) - defer so they don't block first paint -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/preact@10.23.2/dist/preact.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/preact@10.23.2/hooks/dist/hooks.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@preact/signals-core@1.8.0/dist/signals-core.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@preact/signals@1.3.0/dist/signals.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/preact@10.23.2/jsx-runtime/dist/jsxRuntime.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/preact@10.23.2/compat/dist/compat.umd.js"
+      defer
+    ></script>
+
+    <!-- Schedule-X Core (Main Calendar Library) - defer so they don't block first paint -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@schedule-x/calendar@2.2.0/dist/core.umd.js"
+      defer
+    ></script>
+
+    <!-- Schedule-X Plugins (Only verified ones) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@schedule-x/drag-and-drop@2.2.0/dist/core.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@schedule-x/resize@2.2.0/dist/core.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@schedule-x/event-modal@2.2.0/dist/core.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@schedule-x/current-time@2.2.0/dist/core.umd.js"
+      defer
+    ></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/@schedule-x/event-recurrence@2.2.0/dist/core.umd.js"></script> -->
+
+    <script>
+      // Verify Schedule-X loaded
+      window.addEventListener("load", function () {
+        console.log("✅ Page loaded");
+        console.log("SXCalendar available:", !!window.SXCalendar);
+        console.log("SXDragAndDrop available:", !!window.SXDragAndDrop);
+        console.log("SXResize available:", !!window.SXResize);
+        console.log("SXEventModal available:", !!window.SXEventModal);
+        console.log("SXCurrentTime available:", !!window.SXCurrentTime);
+
+        if (window.SXCalendar) {
+          console.log("SXCalendar exports:", Object.keys(window.SXCalendar));
+        }
+      });
+    </script>
+
+    <!-- 📈 DEFERRED ANALYTICS: These are moved below <body> in the background loader -->
+
+    <!-- PDF, DOCX, OCR Libraries - loaded deferred to avoid blocking initial render -->
+    <!-- Note: pdf.js v3 is loaded in <body> so v2 here is removed to avoid duplicate -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/tesseract.js@4.0.2/dist/tesseract.min.js"
+      defer
+    ></script>
+
+    <style>
+      :root {
+        /* ✅ Primary Brand Colors */
+        --sx-color-primary: #6b5fcc;
+        --sx-color-on-primary: #fff;
+        --sx-color-primary-container: #efedff;
+        --sx-color-on-primary-container: #1a154d;
+
+        /* ✅ Background Surfaces */
+        --sx-color-surface: #ffffff;
+        --sx-color-surface-variant: #f9fafb;
+        --sx-color-background: #ffffff;
+
+        /* ✅ MISSING TEXT COLORS (The Fix) */
+        --sx-color-on-surface: #1f2937;
+        /* Dark Grey Text for Dropdowns/Cards */
+        --sx-color-on-background: #1f2937;
+        /* Dark Grey Text for General Backgrounds */
+        --sx-color-neutral: #6b7280;
+        /* Medium Grey for Secondary Text */
+        --sx-color-neutral-variant: #9ca3af;
+
+        /* ✅ Borders & Outlines */
+        --sx-color-outline: #d1d5db;
+        /* Changed from #444444 to #D1D5DB */
+        --sx-color-outline-variant: #d1d5db;
+        /* Changed from #444444 to #D1D5DB */
+
+        /* ✅ Spacing & Radius */
+        --sx-spacing-padding-calendar: 20px;
+        --sx-border-radius-l: 12px;
+        --sx-border-radius-m: 8px;
+        --sx-border-radius-s: 4px;
+
+        /* ✅ Shadow for Dropdowns (Optional visibility boost) */
+        --sx-shadow-level-1:
+          0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+
+      /* Premium Event Styling */
+      .sx__event {
+        border-radius: 4px !important;
+        padding: 4px 8px !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+        border: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        transition: transform 0.1s ease !important;
+        overflow: hidden !important;
+      }
+
+      .sx__event:hover {
+        transform: scale(1.02) !important;
+        z-index: 10 !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      /* Left Border for Events (as seen in screenshot) */
+      .sx__event::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background-color: currentColor;
+        filter: brightness(0.8);
+      }
+
+      /* Event Time and Title */
+      .sx__event-title {
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        margin-bottom: 2px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sx__event-time {
+        font-size: 0.75rem !important;
+        opacity: 0.9 !important;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Header Styling */
+      .sx__header {
+        background-color: #fff !important;
+        border-bottom: 1px solid var(--sx-color-outline) !important;
+        padding: 12px 20px !important;
+      }
+
+      .sx__header-content {
+        gap: 16px !important;
+      }
+
+      .sx__today-button {
+        border: 1px solid #e5e7eb !important;
+        background: #fff !important;
+        color: #374151 !important;
+        padding: 6px 16px !important;
+        border-radius: 8px !important;
+        font-weight: 500 !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+      }
+
+      .sx__view-selection {
+        background-color: #f3f4f6 !important;
+        padding: 4px !important;
+        border-radius: 10px !important;
+      }
+
+      .sx__view-selection-item,
+      .sx__range-heading,
+      .sx__header-content button,
+      .sx__chevron-wrapper {
+        color: #374151 !important;
+        /* Dark Grey */
+      }
+
+      .sx__view-selection-item.sx__view-selection-item--selected {
+        background-color: var(--sx-color-primary) !important;
+        /* Purple Background */
+        color: #ffffff !important;
+        /* White Text */
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      /* Fix for native select dropdowns if used */
+      .sx__calendar-wrapper select {
+        color: #374151 !important;
+        background-color: #ffffff !important;
+      }
+
+      .sx__view-selection-item {
+        color: #374151 !important;
+        /* Dark Grey Text */
+        background-color: #ffffff !important;
+        /* White Background */
+        border-radius: 6px !important;
+        padding: 6px 12px !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease-in-out !important;
+      }
+
+      .sx__view-selection-item:hover {
+        background-color: var(--sx-color-primary) !important;
+        /* Purple Background */
+        color: #ffffff !important;
+        /* White Text */
+      }
+
+      .sx__view-selection-item--selected {
+        background-color: #fff !important;
+        color: var(--sx-color-primary) !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      /* Calendar Grid */
+      .sx__calendar-wrapper {
+        border: 1px solid #d1d5db !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+      }
+
+      .sx__week-grid__day-header {
+        border-bottom: 1px solid #d1d5db !important;
+        padding: 12px 0 !important;
+      }
+
+      .sx__time-grid__grid-lines,
+      .sx__date-grid__grid-lines,
+      .sx__day-grid__grid-lines {
+        border-color: #d1d5db !important;
+        /* Changed from #444444 to #D1D5DB */
+      }
+
+      .sx__week-grid__day-header-day {
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        color: #9ca3af !important;
+        font-weight: 600 !important;
+      }
+
+      .sx__week-grid__day-header-date {
+        font-size: 1.25rem !important;
+        font-weight: 500 !important;
+        color: #374151 !important;
+      }
+
+      /* Time Column */
+      .sx__time-grid__hour-text {
+        color: #9ca3af !important;
+        font-size: 0.75rem !important;
+        font-weight: 500 !important;
+      }
+
+      /* Current Day Highlight */
+      .sx__week-grid__day--today {
+        background-color: rgba(107, 95, 204, 0.02) !important;
+      }
+
+      .sx__week-grid__day-header--today .sx__week-grid__day-header-date {
+        background-color: var(--sx-color-primary) !important;
+        color: #fff !important;
+        border-radius: 50% !important;
+        width: 36px !important;
+        height: 36px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 4px auto !important;
+      }
+
+      .sx__week-grid__day-header--today .sx__week-grid__day-header-day {
+        color: var(--sx-color-primary) !important;
+      }
+    </style>
+
+    <style>
+      #drop-zone {
+        pointer-events: none;
+      }
+    </style>
+
+    <style id="splash-screen-style">
+      html {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100%;
+        background-color: #ffffff;
+        background-size: 100% 100%;
+      }
+
+      .sx-react-calendar-wrapper {
+        width: 100%;
+        height: 100%;
+        min-height: 600px;
+        /* Fallback height */
+      }
+
+      .center {
+        margin: 0;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        -ms-transform: translate(-50%, -50%);
+        transform: translate(-50%, -50%);
+      }
+
+      .contain {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .stretch {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .cover {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .bottom {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        -ms-transform: translate(-50%, 0);
+        transform: translate(-50%, 0);
+      }
+
+      .bottomLeft {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+      }
+
+      .bottomRight {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+      }
+    </style>
+    <script id="splash-screen-script">
+      function removeSplashFromWeb() {
+        // Remove HTML splash elements
+        document.getElementById("splash")?.remove();
+        document.getElementById("splash-branding")?.remove();
+        // Hide the loading UI that is shown before Flutter takes over
+        const splashEls = [
+          ".logo",
+          ".app-name",
+          ".tagline",
+          ".progress-container",
+          ".percentage",
+          ".loading-text",
+        ];
+        splashEls.forEach((sel) => {
+          document
+            .querySelectorAll(sel)
+            .forEach((el) => (el.style.display = "none"));
+        });
+        document.body.style.background = "transparent";
+        // Also hide static footer during loading
+        const footer = document.getElementById("static-footer");
+        if (footer) footer.style.display = "none";
+      }
+
+      // ✅ Dismiss splash when Flutter signals real content is ready.
+      // This fires from Dart via html.window.dispatchEvent(CustomEvent('app-shell-ready'))
+      // ONLY after the deferred shell (LoginHomescreen) has fully loaded.
+      // This prevents the blank-screen gap caused by premature splash dismissal.
+
+      // ⚠️ Safety fallback: if after 35 seconds the event never fires
+      // (network error/slow script), dismiss the splash screen automatically
+      // so the user can at least see the failed/cached state or retry UI.
+      setTimeout(function () {
+        console.warn("⚠️ App Shell load timed out (35s). Removing splash...");
+        removeSplashFromWeb();
+      }, 35000);
+    </script>
+
+    <!-- Firebase is handled by Flutter, no manual scripts needed -->
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+      }
+
+      .logo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .app-name {
+        font-size: 32px;
+        font-weight: bold;
+        color: #000000;
+      }
+
+      .tagline {
+        font-size: 16px;
+        color: #666666;
+        margin-top: 8px;
+      }
+
+      /* ── Shimmer keyframe ─────────────────────────────────────── */
+      @keyframes shimmer {
+        0% {
+          background-position: -400px 0;
+        }
+
+        100% {
+          background-position: 400px 0;
+        }
+      }
+
+      @keyframes pulse-text {
+        0%,
+        100% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: 0.55;
+        }
+      }
+
+      .progress-container {
+        width: 300px;
+        height: 8px;
+        background-color: #e8e8f0;
+        border-radius: 100px;
+        overflow: hidden;
+        margin-top: 56px;
+        position: relative;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 100px;
+        /* Animated gradient – moves left-to-right continuously */
+        background: linear-gradient(
+          90deg,
+          #667eea 0%,
+          #a78bfa 40%,
+          #764ba2 70%,
+          #667eea 100%
+        );
+        background-size: 400px 100%;
+        animation: shimmer 1.6s linear infinite;
+        /* Smooth width transitions with a pleasant ease */
+        transition:
+          width 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+          box-shadow 0.45s ease;
+        box-shadow: 0 0 0px rgba(102, 126, 234, 0);
+      }
+
+      /* Glow intensifies as bar fills */
+      .progress-bar.glow {
+        box-shadow:
+          0 0 12px rgba(102, 126, 234, 0.7),
+          0 0 24px rgba(118, 75, 162, 0.4);
+      }
+
+      .percentage {
+        font-size: 14px;
+        color: #5048e5;
+        margin-top: 16px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .loading-text {
+        font-size: 13px;
+        color: #888888;
+        margin-top: 32px;
+        animation: pulse-text 2.2s ease-in-out infinite;
+        letter-spacing: 0.01em;
+      }
+    </style>
+
+    <!-- Archive Mode: Google Sign-In, Mixpanel, Reddit & Meta Pixels disabled (no-op stubs for Dart interop) -->
+    <style>
+      flt-glass-pane, flutter-view { top: 32px !important; height: calc(100% - 32px) !important; }
+      @media (max-width: 640px) {
+        flt-glass-pane, flutter-view { top: 52px !important; height: calc(100% - 52px) !important; }
+      }
+    </style>
+    <script>
+      window.mixpanel = { init: function () {}, track: function () {}, identify: function () {}, reset: function () {}, people: { set: function () {} } };
+      window.fireRedditEvent = function () {};
+      window.fireRedditLead = function () {};
+      window.fireMetaLead = function () {};
+    </script>
+  </head>
+
+  <body>
+    <div
+      id="oc-archive-banner"
+      role="banner"
+      style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(24,20,10,0.94);color:#fef3c7;border-bottom:1px solid rgba(251,191,36,0.35);padding:6px 12px;font-family:system-ui,-apple-system,sans-serif;font-size:12px;line-height:1.4;text-align:center;"
+    >
+      <strong style="color:#fcd34d;">Archived Version of OneChat AI:</strong>
+      This is an archived version of OneChat AI maintained for reference purposes. Interactive services, account registration and AI generation features are disabled. Visit
+      <a href="https://onechatai.ai" target="_blank" rel="noopener noreferrer" style="color:#fde68a;text-decoration:underline;font-weight:600;">onechatai.ai</a>
+      to access the live platform.
+    </div>
+    <script>
+      (function () {
+        // ensure a single canonical element exists
+        function ensureCanonical() {
+          let link = document.querySelector('link[rel="canonical"]');
+          if (!link) {
+            link = document.createElement("link");
+            link.setAttribute("rel", "canonical");
+            document.head.appendChild(link);
+          }
+          return link;
+        }
+
+        function setUrlTags(url) {
+          // Force non-www in canonical signals
+          try {
+            const u = new URL(url);
+            if (u.hostname.startsWith("www.")) {
+              u.hostname = u.hostname.replace(/^www\./, "");
+            }
+            const clean = u.toString();
+
+            // canonical
+            const canonical = ensureCanonical();
+            canonical.setAttribute("href", clean);
+
+            // og:url + twitter:url (optional but helpful)
+            for (const selector of [
+              'meta[property="og:url"]',
+              'meta[name="twitter:url"]',
+            ]) {
+              let m = document.querySelector(selector);
+              if (!m) {
+                m = document.createElement("meta");
+                if (selector.includes("og:url"))
+                  m.setAttribute("property", "og:url");
+                else m.setAttribute("name", "twitter:url");
+                document.head.appendChild(m);
+              }
+              m.setAttribute(
+                selector.includes("og:url") ? "content" : "content",
+                clean,
+              );
+            }
+          } catch (e) {}
+        }
+
+        // initial load
+        setUrlTags(window.location.href);
+
+        // patch pushState/replaceState to catch route changes
+        const _pushState = history.pushState;
+        history.pushState = function () {
+          _pushState.apply(this, arguments);
+          setUrlTags(window.location.href);
+        };
+        const _replaceState = history.replaceState;
+        history.replaceState = function () {
+          _replaceState.apply(this, arguments);
+          setUrlTags(window.location.href);
+        };
+
+        // back/forward
+        window.addEventListener("popstate", function () {
+          setUrlTags(window.location.href);
+        });
+      })();
+    </script>
+
+    <script>
+      window.flutterWebRenderer = "html";
+
+      // Delay SW registration until Flutter is painted once.
+      // For your performance goal, we ALSO skip SW registration on the first visit
+      // after each app version (the SW script parsing/installation can be slow due
+      // to the large RESOURCES manifest embedded in flutter_service_worker.js).
+      let _swRegistered = false;
+      function registerServiceWorker() {
+        if (_swRegistered) return;
+        if (!("serviceWorker" in navigator)) return;
+        const meta = document.querySelector('meta[name="app-version"]');
+        const appVersion = meta ? meta.getAttribute("content") : null;
+
+        // If this is the first visit for the current build/version, skip registration.
+        // Next refresh (for the same version) will register and enable offline caching.
+        if (appVersion) {
+          const key = `sw_skipped_for_${appVersion}`;
+          const alreadySkipped = window.localStorage.getItem(key);
+          if (!alreadySkipped) {
+            window.localStorage.setItem(key, "1");
+            return;
+          }
+        }
+
+        _swRegistered = true;
+
+        navigator.serviceWorker
+          .register("flutter_service_worker.js")
+          .then(function (registration) {
+            console.log("✅ Service worker registered:", registration.scope);
+          })
+          .catch(function (error) {
+            console.warn("⚠️ Service worker registration failed:", error);
+          });
+      }
+
+      window.addEventListener("app-shell-ready", registerServiceWorker, {
+        once: true,
+      });
+      setTimeout(registerServiceWorker, 15000);
+    </script>
+    <div class="logo">
+      <img src="splash/fmlgif.gif" alt="Logo" />
+    </div>
+    <div class="app-name">OneChat AI</div>
+    <div class="tagline">All-In-One AI Super App</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="percentage" id="progressText">0%</div>
+    <div class="loading-text">Initializing your AI experience...</div>
+    <script>
+      // ── Animated progress bar (fixed 5 seconds) ────────────────────────────
+      let progress = 0;
+      let progressInterval = null;
+      let shellReady = false;
+      let completed = false;
+
+      const progressBar = document.getElementById("progressBar");
+      const progressText = document.getElementById("progressText");
+      const loadingText = document.querySelector(".loading-text");
+
+      // Cycling loading messages to keep the user informed
+      const messages = [
+        "Initializing your AI experience...",
+        "Loading core modules...",
+        "Connecting to AI services...",
+        "Warming up the engine...",
+        "Almost ready — hang tight!",
+        "Optimizing for best performance...",
+      ];
+      let msgIndex = 0;
+      const msgInterval = setInterval(function () {
+        msgIndex = (msgIndex + 1) % messages.length;
+        if (loadingText) {
+          loadingText.style.opacity = "0";
+          setTimeout(function () {
+            loadingText.textContent = messages[msgIndex];
+            loadingText.style.transition = "opacity 0.4s ease";
+            loadingText.style.opacity = "1";
+          }, 300);
+        }
+      }, 3000);
+
+      function setProgress(value) {
+        progress = Math.min(value, 100);
+        if (progressBar) {
+          progressBar.style.width = progress + "%";
+          // Add glow once bar has some width
+          if (progress > 10) progressBar.classList.add("glow");
+        }
+        if (progressText) progressText.textContent = Math.floor(progress) + "%";
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      const TOTAL_MS = 5000;
+      const startedAt = performance.now();
+
+      setProgress(0);
+      progressInterval = setInterval(function () {
+        const elapsed = performance.now() - startedAt;
+        const t = Math.min(elapsed / TOTAL_MS, 1);
+        setProgress(100 * easeOutCubic(t));
+
+        if (t >= 1 && !completed) {
+          completed = true;
+          clearInterval(progressInterval);
+          setProgress(100);
+
+          // Show Ready message only if Flutter is already ready.
+          if (shellReady) {
+            clearInterval(msgInterval);
+            if (loadingText) {
+              loadingText.style.opacity = "0";
+              setTimeout(function () {
+                loadingText.textContent = "Ready!";
+                loadingText.style.opacity = "1";
+                loadingText.style.animation = "none";
+              }, 300);
+            }
+          }
+        }
+      }, 50);
+
+      window.addEventListener("app-shell-ready", function () {
+        shellReady = true;
+
+        // If progress already completed, switch UI immediately.
+        if (completed) {
+          clearInterval(msgInterval);
+          if (loadingText) {
+            loadingText.style.opacity = "0";
+            setTimeout(function () {
+              loadingText.textContent = "Ready!";
+              loadingText.style.opacity = "1";
+              loadingText.style.animation = "none";
+            }, 300);
+          }
+        }
+      });
+    </script>
+
+    <!-- base href set in <head> - no duplicate needed here -->
+
+    <script src="flutter_bootstrap.js" async></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"
+      defer
+    ></script>
+    <script>
+      // Initialize pdf.js worker after it has loaded
+      document.addEventListener("DOMContentLoaded", function () {
+        if (typeof pdfjsLib !== "undefined") {
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+        }
+      });
+      // Also set it lazily when first accessed
+      window.initPdfJs = function () {
+        if (
+          typeof pdfjsLib !== "undefined" &&
+          !pdfjsLib.GlobalWorkerOptions.workerSrc
+        ) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+        }
+      };
+    </script>
+
+    <script>
+      window.captureSelectedScreen = async function () {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+          });
+
+          const video = document.createElement("video");
+          video.srcObject = stream;
+          video.autoplay = true;
+
+          await new Promise((resolve) => (video.onloadedmetadata = resolve));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+          stream.getTracks().forEach((track) => track.stop());
+
+          return canvas.toDataURL("image/png");
+        } catch (e) {
+          console.error(e);
+          return null;
+        }
+      };
+
+      function stopScreenShare() {
+        if (currentStream) {
+          currentStream.getTracks().forEach((track) => track.stop());
+          currentStream = null;
+          console.log("Screen sharing stopped");
+        }
+      }
+    </script>
+
+    <div
+      id="drop-zone"
+      style="
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        pointer-events: none;
+      "
+    ></div>
+    <!--  <footer-->
+    <!--          style="-->
+    <!--    position: fixed;-->
+    <!--    bottom: 8px;-->
+    <!--    width: 100%;-->
+    <!--    text-align: center;-->
+    <!--    font-size: 12px;-->
+    <!--    color: #9CA3AF;-->
+    <!--    background: transparent;-->
+    <!--    z-index: 1;-->
+    <!--  "-->
+    <!--  >-->
+    <!--    <a-->
+    <!--            href="https://onechatai.ai/privacy-policy"-->
+    <!--            style="color:#9CA3AF; text-decoration:none;"-->
+    <!--    >-->
+    <!--      Privacy Policy-->
+    <!--    </a>-->
+    <!--    ·-->
+    <!--    <a-->
+    <!--            href="https://onechatai.ai/terms-of-service"-->
+    <!--            style="color:#9CA3AF; text-decoration:none;"-->
+    <!--    >-->
+    <!--      Terms of Service-->
+    <!--    </a>-->
+    <!--  </footer>-->
+
+    <footer
+      id="static-footer"
+      style="text-align: center; padding: 20px; font-family: sans-serif"
+    >
+      <p>
+        <a
+          href="https://onechatai.ai/privacy-policy"
+          style="color: #5048e5; text-decoration: none; margin: 0 10px"
+          >Privacy Policy</a
+        >
+        |
+        <a
+          href="https://onechatai.ai/terms-of-service"
+          style="color: #5048e5; text-decoration: none; margin: 0 10px"
+          >Terms of Service</a
+        >
+      </p>
+    </footer>
+
+    <!-- 🚀 OPTIMIZATION: Non-critical scripts are loaded here, at the VERY end, 
+       so they don't block the initial download of main.dart.js. -->
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="manifest" href="manifest.json" />
+  </body>
+</html>

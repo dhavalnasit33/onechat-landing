@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fanalyze\u002Fchat\u002F[chatId]","\u002Fanalyze\u002Fshare\u002F[shareId]","\u002Fpdf-chat\u002Fchat\u002F[chatId]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,967915,e=>{"use strict";var t=e.i(456420);let a={name:"russian-ruble",size:24,node:[["path",{d:"M6 11h8a4 4 0 0 0 0-8H9v18",key:"18ai8t"}],["path",{d:"M6 15h8",key:"1y8f6l"}]]};a.node;let i=(0,t.default)(a);e.s(["__iconData",0,a,"default",0,i])}]);

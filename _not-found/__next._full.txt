@@ -1,0 +1,44 @@
+1:"$Sreact.fragment"
+3:I[339756,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"default"]
+4:I[837457,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"default"]
+5:I[329306,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js","/_next/static/chunks/20id8omlpg7es.js"],"default"]
+6:I[347257,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"ClientPageRoot"]
+d:I[168027,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"default",1]
+:HL["/_next/static/chunks/1q9fip6tca4jz.css","style"]
+:HL["/_next/static/chunks/2ah737umyx-o4.css","style"]
+2:T40d,
+              (function () {
+                if (typeof window === "undefined") return;
+                var origFetch = window.fetch;
+                var blocked = /(api\.onechatai\.ai|ipapi\.co|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|googletagmanager\.com|mixpanel\.com|hotjar\.com|redditstatic\.com|connect\.facebook\.net|accounts\.google\.com)/i;
+                window.fetch = function (input, init) {
+                  var url = typeof input === "string" ? input : (input && input.url) || "";
+                  if (blocked.test(url)) {
+                    return Promise.resolve(
+                      new Response(JSON.stringify({ archived: true, disabled: true, message: "Disabled in archive mode" }), {
+                        status: 200,
+                        headers: { "Content-Type": "application/json" }
+                      })
+                    );
+                  }
+                  return origFetch.apply(this, arguments);
+                };
+              })();
+            0:{"P":null,"c":["","_not-found"],"q":"","i":false,"f":[[["",{"children":["/_not-found",{"children":["__PAGE__",{}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1q9fip6tca4jz.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/2ah737umyx-o4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/39nj_sjbntgrn.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/3jn996r949xcu.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"plus_jakarta_sans_9c19b2b3-module__UegOEW__variable poppins_720b6ee4-module__1O18IG__variable dark h-full antialiased","children":[["$","head",null,{"children":[["$","meta",null,{"name":"robots","content":"noindex, nofollow"}],["$","style",null,{"dangerouslySetInnerHTML":{"__html":"\n              :root { --oc-archive-h: 36px; }\n              @media (max-width: 640px) { :root { --oc-archive-h: 56px; } }\n              body { padding-top: var(--oc-archive-h) !important; }\n              nav.fixed.top-0, header.fixed.top-0 { top: var(--oc-archive-h) !important; }\n            "}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]]}],["$","body",null,{"suppressHydrationWarning":true,"className":"min-h-full flex flex-col bg-[#050711] text-white font-sans","children":[["$","div",null,{"role":"banner","aria-label":"Archive notification","style":{"minHeight":"var(--oc-archive-h)"},"className":"fixed top-0 left-0 right-0 z-[2147483647] bg-[#18140a]/95 border-b border-amber-400/35 text-amber-100 px-3 py-1.5 text-xs sm:text-sm text-center flex items-center justify-center","children":[["$","span",null,{"className":"font-semibold text-amber-300 mr-1.5","children":"Archived Version of OneChat AI:"}],["$","span",null,{"children":["This is an archived version of OneChat AI maintained for reference purposes. Interactive services, account registration and AI generation features are disabled. Visit"," ",["$","a",null,{"href":"https://onechatai.ai","target":"_blank","rel":"noopener noreferrer","className":"underline font-semibold text-amber-200 hover:text-white","children":"onechatai.ai"}]," ","to access the live platform."]}]]}],["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L5",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[["$","$L6",null,{"Component":"$5","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@7","$@8"]}}],["$L9"],"$La"]}],{},null,false,null]},null,false,"$@b"]},null,false,null],"$Lc",false]],"m":"$undefined","G":["$d",["$Le","$Lf"]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"Lq0L-6v6Ws7gBIBaCfKrL"}
+10:I[897367,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"OutletBoundary"]
+11:"$Sreact.suspense"
+14:I[897367,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"ViewportBoundary"]
+16:I[897367,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"MetadataBoundary"]
+9:["$","script","script-0",{"src":"/_next/static/chunks/20id8omlpg7es.js","async":true,"nonce":"$undefined"}]
+a:["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]
+13:[]
+b:"$W13"
+c:["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L14",null,{"children":"$L15"}],["$","div",null,{"hidden":true,"children":["$","$L16",null,{"children":["$","$11",null,{"name":"Next.Metadata","children":"$L17"}]}]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}]
+e:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1q9fip6tca4jz.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+f:["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/2ah737umyx-o4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+7:{}
+8:"$0:f:0:1:1:children:1:children:0:props:children:0:props:serverProvidedParams:params"
+15:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+18:I[27201,["/_next/static/chunks/39nj_sjbntgrn.js","/_next/static/chunks/3jn996r949xcu.js"],"IconMark"]
+12:null
+17:[["$","title","0",{"children":"OneChat AI (Archived) | The Ultimate AI + Business Super App"}],["$","meta","1",{"name":"description","content":"Archived version of OneChat AI maintained for reference purposes. Interactive services, account registration, and AI generation features are disabled."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow, nocache"}],["$","meta","3",{"name":"googlebot","content":"noindex, nofollow"}],["$","meta","4",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"OneChat AI"}],["$","meta","7",{"name":"robots","content":"noindex, nofollow"}],["$","link","8",{"rel":"shortcut icon","href":"/favicon.ico"}],["$","link","9",{"rel":"icon","href":"/favicon.png"}],["$","link","10",{"rel":"apple-touch-icon","href":"/icons/Icon-192.png"}],["$","$L18","11",{}]]

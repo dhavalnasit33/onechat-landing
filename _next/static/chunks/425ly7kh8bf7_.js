@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,748684,e=>{"use strict";var t=e.i(456420);let a={name:"slash",size:24,node:[["path",{d:"M22 2 2 22",key:"y4kqgn"}]]};a.node;let o=(0,t.default)(a);e.s(["__iconData",0,a,"default",0,o])}]);
