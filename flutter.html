@@ -12,7 +12,7 @@
           var m = (method || "GET").toUpperCase();
           if (m !== "GET" && m !== "HEAD") {
             return {
-              status: 503,
+              status: 400,
               body: JSON.stringify({
                 success: false,
                 archived: true,
@@ -852,9 +852,35 @@
 
     <!-- Archive Mode: Google Sign-In, Mixpanel, Reddit & Meta Pixels disabled (no-op stubs for Dart interop) -->
     <style>
-      html, body { margin: 0 !important; padding: 0 !important; height: 100vh !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
-      #oc-archive-banner { position: relative !important; flex-shrink: 0 !important; }
-      flutter-view { position: relative !important; flex: 1 1 auto !important; width: 100% !important; height: auto !important; inset: auto !important; }
+      html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; background: #050711 !important; overflow: hidden !important; }
+      #oc-archive-banner {
+        position: fixed !important;
+        top: 8px !important;
+        right: 14px !important;
+        left: auto !important;
+        max-width: 390px !important;
+        z-index: 2147483647 !important;
+        background: rgba(24, 20, 10, 0.94) !important;
+        color: #fef3c7 !important;
+        border: 1px solid rgba(251, 191, 36, 0.4) !important;
+        border-radius: 8px !important;
+        padding: 6px 10px !important;
+        font-family: system-ui, -apple-system, sans-serif !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        text-align: left !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.45) !important;
+      }
+      @media (max-width: 640px) {
+        #oc-archive-banner {
+          top: 4px !important;
+          left: 8px !important;
+          right: 8px !important;
+          max-width: none !important;
+          font-size: 10px !important;
+          text-align: center !important;
+        }
+      }
     </style>
     <script>
       window.dataLayer = window.dataLayer || [];
