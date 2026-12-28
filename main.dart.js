@@ -237316,7 +237316,7 @@ return s==null?"Preview":s},
 Hi(){var s=this.fJ(0,"user_email",t.N)
 return s==null?"archive@onechatai.net":s},
 hC(){var s=this.fJ(0,"user_plan",t.N)
-return s==null?"Archive Preview":s},
+return s==null?"pro_max":s},
 de(){var s=this.hC(),r=B.i.B(s).toLowerCase()
 return r.length===0||r==="basic"||r==="free"},
 ah4(a){return this.bQw(!0)},

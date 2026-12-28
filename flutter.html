@@ -9,7 +9,7 @@
         if (typeof window === "undefined") return;
         var blocked = /(archive\.invalid|api\.onechatai\.ai|localhost:5000|127\.0\.0\.1:5000|ipapi\.co|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firestore\.googleapis\.com|googletagmanager\.com|mixpanel\.com|hotjar\.com|redditstatic\.com|connect\.facebook\.net|accounts\.google\.com|apis\.google\.com|document\.onechatai\.ai|design\.onechatai\.ai|project\.onechatai\.ai|cloudinary\.com)/i;
         function archiveMockBody(url) {
-          if (typeof url === "string" && /(form|ai-writer|email-generator|paraphras|grammar|summariz|translat|marketing|ai-filters|tools\/details|slug)/i.test(url)) {
+          if (typeof url === "string" && /(blog-post|form|ai-writer|email|paraphras|grammar|summariz|translat|marketing|humaniz|social|ai-filters|tools\/details|slug)/i.test(url)) {
             return JSON.stringify({
               success: true,
               archived: true,
@@ -20,9 +20,9 @@
                 prompt_template: "",
                 system_prompt: "",
                 fields: [
-                  { key: "topic", label: "Topic / Prompt", type: "textarea", placeholder: "Enter your topic or prompt (archive preview only — generation disabled)...", required: true },
-                  { key: "tone", label: "Tone", type: "select", options: ["Professional", "Casual", "Friendly", "Persuasive"], default: "Professional" },
-                  { key: "language", label: "Language", type: "select", options: ["English", "Hindi", "Spanish", "French"], default: "English" }
+                  { key: "topic", label: "Topic / Prompt", type: "textarea", placeholder: "Enter your topic or prompt (archive preview only — generation disabled)...", required: true, default_value: "" },
+                  { key: "tone", label: "Tone", type: "select", options: ["Professional", "Casual", "Friendly", "Persuasive"], default_value: "Professional" },
+                  { key: "language", label: "Language", type: "select", options: ["English", "Hindi", "Spanish", "French"], default_value: "English" }
                 ]
               }]
             });
