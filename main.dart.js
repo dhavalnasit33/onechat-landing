@@ -290930,28 +290930,12 @@ ad(){this.ai()
 this.d3F()},
 d3F(){var s=this,r=s.e
 if(r!=null)r.az(0)
-s.d=150
-s.e=A.lI(B.fr,new A.fn5(s))},
+s.d=0},
 p(){var s=this.e
 if(s!=null)s.az(0)
 this.af()},
-E(a){var s,r,q,p,o,n,m,l,k,j=this,i=null,h=j.a
-if(h.c)s="Your video is rendering (Extending scenes)..."
-else{h=h.d
-h=h.length!==0?"Your video is rendering ("+h+")...":"Your video is rendering..."
-s=h}r=A.l(31,B.D.h()>>>16&255,B.D.h()>>>8&255,B.D.h()&255)
-j.a.toString
-q=A.l(B.n.D(76.5),B.D.h()>>>16&255,B.D.h()>>>8&255,B.D.h()&255)
-j.a.toString
-h=A.f(s,i,i,i,i,i,A.C(i,i,B.a,i,i,i,i,i,i,i,i,15,i,i,B.M,i,i,!0,i,i,i,i,i,i,i,i),B.I,i,i)
-p=A.d(20)
-o=A.H(q,B.m,1)
-n=A.Q(B.afH,B.mz,i,i,15)
-m=j.d
-l=B.q.bf(m,60)
-k=B.q.ap(m,60)
-m=t.p
-return A.m(A.a([B.i7,B.P,h,B.av,A.e(i,A.n(A.a([n,B.aq,A.f(B.i.di(B.q.q(l),2,"0")+":"+B.i.di(B.q.q(k),2,"0"),i,i,i,i,i,A.C(i,i,B.mz,i,i,i,i,i,i,i,i,14,i,i,B.G,i,i,!0,i,0.8,i,i,i,i,i,i),i,i,i)],m),B.e,i,B.c,B.w,0,i,i),B.d,i,i,new A.k(r,i,o,p,i,i,i,B.k),i,i,i,i,B.A0,i,i,i)],m),B.e,i,B.B,B.b,0,B.j)}}
+E(a){var i=null,r=A.l(255,239,68,68)
+return A.m(A.a([A.Q(B.dp,r,i,i,28),B.P,A.f("Interactive generation and submissions are disabled in this archived version of OneChat AI.",i,i,i,i,i,A.C(i,i,r,i,i,i,i,i,i,i,i,13,i,i,B.G,i,i,!0,i,i,i,i,i,i,i,i),B.I,i,i)],t.p),B.e,i,B.B,B.b,0,B.j)}}
 A.fn5.prototype={
 $1(a){var s=this.a
 if(s.c==null){a.az(0)
