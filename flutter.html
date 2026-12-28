@@ -8,13 +8,34 @@
       (function () {
         if (typeof window === "undefined") return;
         var blocked = /(archive\.invalid|api\.onechatai\.ai|localhost:5000|127\.0\.0\.1:5000|ipapi\.co|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firestore\.googleapis\.com|googletagmanager\.com|mixpanel\.com|hotjar\.com|redditstatic\.com|connect\.facebook\.net|accounts\.google\.com|apis\.google\.com|document\.onechatai\.ai|design\.onechatai\.ai|project\.onechatai\.ai|cloudinary\.com)/i;
+        function archiveMockBody(url) {
+          if (typeof url === "string" && /(form|ai-writer|email-generator|paraphras|grammar|summariz|translat|marketing|ai-filters|tools\/details|slug)/i.test(url)) {
+            return JSON.stringify({
+              success: true,
+              archived: true,
+              data: [{
+                _id: "archive-demo-form",
+                title: "Archive Preview Form",
+                short_description: "Static archive preview (AI generation is disabled).",
+                prompt_template: "",
+                system_prompt: "",
+                fields: [
+                  { key: "topic", label: "Topic / Prompt", type: "textarea", placeholder: "Enter your topic or prompt (archive preview only — generation disabled)...", required: true },
+                  { key: "tone", label: "Tone", type: "select", options: ["Professional", "Casual", "Friendly", "Persuasive"], default: "Professional" },
+                  { key: "language", label: "Language", type: "select", options: ["English", "Hindi", "Spanish", "French"], default: "English" }
+                ]
+              }]
+            });
+          }
+          return JSON.stringify({ archived: true, disabled: true, success: false, data: [], message: "Disabled in archive mode" });
+        }
         var origFetch = window.fetch;
         if (origFetch) {
           window.fetch = function (input) {
             var url = typeof input === "string" ? input : (input && input.url) || "";
             if (blocked.test(url)) {
               return Promise.resolve(
-                new Response(JSON.stringify({ archived: true, disabled: true, success: false, message: "Disabled in archive mode" }), {
+                new Response(archiveMockBody(url), {
                   status: 200,
                   headers: { "Content-Type": "application/json" }
                 })
@@ -27,6 +48,7 @@
         if (OrigXHR) {
           var origOpen = OrigXHR.prototype.open;
           OrigXHR.prototype.open = function (method, url) {
+            this._ocUrl = typeof url === "string" ? url : "";
             this._ocBlocked = typeof url === "string" && blocked.test(url);
             return origOpen.apply(this, arguments);
           };
@@ -34,11 +56,12 @@
           OrigXHR.prototype.send = function () {
             if (this._ocBlocked) {
               var self = this;
+              var body = archiveMockBody(self._ocUrl);
               setTimeout(function () {
                 try {
                   Object.defineProperty(self, "readyState", { value: 4, configurable: true });
                   Object.defineProperty(self, "status", { value: 200, configurable: true });
-                  Object.defineProperty(self, "responseText", { value: '{"archived":true,"disabled":true}', configurable: true });
+                  Object.defineProperty(self, "responseText", { value: body, configurable: true });
                   if (self.onreadystatechange) self.onreadystatechange();
                   if (self.onload) self.onload();
                 } catch (e) {}
