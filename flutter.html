@@ -9,13 +9,39 @@
         if (typeof window === "undefined") return;
         var blocked = /(archive\.invalid|api\.onechatai\.ai|localhost:5000|127\.0\.0\.1:5000|ipapi\.co|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firestore\.googleapis\.com|googletagmanager\.com|mixpanel\.com|hotjar\.com|redditstatic\.com|connect\.facebook\.net|accounts\.google\.com|apis\.google\.com|document\.onechatai\.ai|design\.onechatai\.ai|project\.onechatai\.ai|cloudinary\.com)/i;
         function archiveMockBody(url) {
-          if (typeof url === "string" && /(blog-post|form|ai-writer|email|paraphras|grammar|summariz|translat|marketing|humaniz|social|ai-filters|tools\/details|slug)/i.test(url)) {
+          if (typeof url === "string" && /\/api\/payments\/plans/i.test(url)) {
+            return JSON.stringify({
+              success: true,
+              archived: true,
+              data: [
+                { _id: "plan_lite", name: "lite", display_name: "Lite", token_limit: 500000, price: 9, currency: "USD", description: "Archived static plan preview", features: ["AI Chat & Writing (Archive Preview)", "Standard Tools"], is_active: true, popular: false },
+                { _id: "plan_standard", name: "standard", display_name: "Standard", token_limit: 1500000, price: 19, currency: "USD", description: "Archived static plan preview", features: ["All Writing & Image Tools (Archive Preview)", "Priority Models"], is_active: true, popular: false },
+                { _id: "plan_pro", name: "pro", display_name: "Pro", token_limit: 4000000, price: 39, currency: "USD", description: "Archived static plan preview", features: ["All AI Models + Video & Design (Archive Preview)", "Brand Voice"], is_active: true, popular: true },
+                { _id: "plan_promax", name: "pro_max", display_name: "Business", token_limit: 10000000, price: 79, currency: "USD", description: "Archived static plan preview", features: ["Full Suite (Archive Preview)", "Team & Workspace"], is_active: true, popular: false }
+              ]
+            });
+          }
+          if (typeof url === "string" && /home-tool-tags\/list/i.test(url)) {
+            return JSON.stringify([{
+              _id: "archive-tools",
+              items: [
+                { _id: "t1", title: "Content Writer", description: "Static archive preview of the AI Content Writer tool.", slug: "ai-writer", route: "/ai-writer", category: "Writing" },
+                { _id: "t2", title: "Email Generator", description: "Static archive preview of the AI Email Generator.", slug: "email-generator", route: "/email-generator", category: "Writing" },
+                { _id: "t3", title: "Paraphraser", description: "Static archive preview of the Content Paraphraser.", slug: "content-paraphraser", route: "/content-paraphraser", category: "Writing" },
+                { _id: "t4", title: "Grammar Checker", description: "Static archive preview of the AI Grammar Checker.", slug: "ai-grammar-checker", route: "/ai-grammar-checker", category: "Writing" },
+                { _id: "t5", title: "AI Image Generator", description: "Static archive preview of AI Image Generation.", slug: "generate-image", route: "/generate-image", category: "AI Image" },
+                { _id: "t6", title: "AI Video Generator", description: "Static archive preview of AI Video Generation.", slug: "generate-ai-videos", route: "/generate-ai-videos", category: "AI Video" }
+              ]
+            }]);
+          }
+          if (typeof url === "string" && /(blog-post|ai-writer|email-generator|paraphras|grammar|summariz|translat|marketing|humaniz|social-media|ai-filters|tools\/details)/i.test(url)) {
             return JSON.stringify({
               success: true,
               archived: true,
               data: [{
                 _id: "archive-demo-form",
-                title: "Archive Preview Form",
+                slug: "ai-writer",
+                title: "Content Writer",
                 short_description: "Static archive preview (AI generation is disabled).",
                 prompt_template: "",
                 system_prompt: "",
@@ -777,12 +803,18 @@
 
     <!-- Archive Mode: Google Sign-In, Mixpanel, Reddit & Meta Pixels disabled (no-op stubs for Dart interop) -->
     <style>
-      flt-glass-pane, flutter-view { top: 32px !important; height: calc(100% - 32px) !important; }
+      html, body { margin: 0 !important; height: 100vh !important; overflow: hidden !important; box-sizing: border-box !important; }
+      body { padding-top: 32px !important; }
       @media (max-width: 640px) {
-        flt-glass-pane, flutter-view { top: 52px !important; height: calc(100% - 52px) !important; }
+        body { padding-top: 52px !important; }
       }
     </style>
     <script>
+      window.dataLayer = window.dataLayer || [];
+      window.fbq = window.fbq || function () {};
+      window.rdt = window.rdt || function () {};
+      window.hj = window.hj || function () {};
+      window.gtag = window.gtag || function () {};
       window.mixpanel = { init: function () {}, track: function () {}, identify: function () {}, reset: function () {}, people: { set: function () {} } };
       window.fireRedditEvent = function () {};
       window.fireRedditLead = function () {};
